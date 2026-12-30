@@ -116,19 +116,6 @@ export function readChapters(count) {
     });
   }
 
-  const screen = find('.spotlight-screen img');
-  if (screen) {
-    const section = screen.closest('.spotlight');
-    const scrollPast = whileInView(screen);
-    chapters.push(
-      pictureChapter(screen, (view) => {
-        if (!section.classList.contains('is-scene')) return scrollPast(view);
-        const top = pageTop(section) - HEADER;
-        return [top, top + section.offsetHeight - view.height + HEADER];
-      }),
-    );
-  }
-
   const contact = find('.contact');
   const quiet = find('#skills') ?? find('#projects') ?? find('#certifications');
   if (quiet) {

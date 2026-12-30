@@ -44,7 +44,7 @@
   ];
 
   const SPOTLIGHT_FIELDS = [
-    { key: 'title', label: 'Project name', hint: 'Leave this empty to hide the section.' },
+    { key: 'title', label: 'Project name', hint: 'Leave this empty to hide the project.' },
     { key: 'image', label: 'Screenshot path', hint: IMAGE_HINT },
     { key: 'imageAlt', label: 'What the screenshot shows', wide: true, hint: 'Read aloud to visitors who cannot see it.' },
     { key: 'description', label: 'Description', type: 'textarea', wide: true },
@@ -119,6 +119,7 @@
           hint: 'One per line. Start with an action verb and add a number where you have one.',
         },
         { key: 'tech', label: 'Technologies', type: 'tags', wide: true, hint: `${WEBSITE_ONLY} Separate with commas.` },
+        { key: 'logo', label: 'Logo path', wide: true, hint: `${IMAGE_HINT} It is shown on a white background.` },
         { key: 'image', label: 'Image path', wide: true, hint: 'Kept with the role, but not shown on the website at the moment.' },
       ],
       title: (item) => item.role,
@@ -594,7 +595,7 @@
   function renderSpotlight() {
     const { grid } = renderFields(state.data.spotlight, SPOTLIGHT_FIELDS, () => changed());
     return [
-      sectionHead('Spotlight project', 'One project shown large on the homepage, below your experience. It is not on the CV.'),
+      sectionHead('Spotlight project', 'One project shown with more detail, at the end of "Projects and awards" on the homepage. It is not on the CV.'),
       h('div', { class: 'card' }, grid),
       h('h2', { class: 'subhead' }, 'Points'),
       h('p', { class: 'hint' }, 'What the project does. Five or six short points work best.'),

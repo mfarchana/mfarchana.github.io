@@ -545,6 +545,17 @@ a:hover {
   line-height: 1;
 }
 
+/* Logos keep their own colours, so each one stands on white. The plates are equally high. */
+.logo {
+  box-sizing: content-box;
+  width: auto;
+  height: var(--logo-height);
+  margin-block: 14px 18px;
+  padding: calc((56px - var(--logo-height)) / 2) 14px;
+  border-radius: 4px;
+  background: #ffffff;
+}
+
 .station-text > .period {
   margin-top: 6px;
 }
@@ -618,6 +629,14 @@ a:hover {
   .station-text > .period {
     margin-top: 12px;
   }
+
+  .station-text > .logo {
+    margin-top: 6px;
+  }
+
+  .logo + .period {
+    margin-top: 0;
+  }
 }
 
 @media (min-width: 1000px) {
@@ -643,136 +662,6 @@ a:hover {
 
   .station-text > .period {
     margin-top: 0;
-  }
-}
-
-/* ---------- spotlight ---------- */
-.spotlight {
-  padding-block: clamp(72px, 10vw, 136px);
-  overflow: clip;
-}
-
-.spotlight-grid {
-  display: grid;
-  gap: 32px clamp(32px, 5vw, 72px);
-}
-
-.spotlight h2 {
-  font-size: clamp(2rem, 1.5rem + 2vw, 3.5rem);
-}
-
-.spotlight h2 + p {
-  max-width: 60ch;
-  margin-top: 16px;
-}
-
-.spotlight-points {
-  border-bottom: 1px solid var(--line);
-}
-
-.spotlight details {
-  border-top: 1px solid var(--line);
-}
-
-.spotlight summary {
-  padding-block: 12px;
-  font-weight: 600;
-  list-style: none;
-  cursor: pointer;
-}
-
-.spotlight summary::-webkit-details-marker {
-  display: none;
-}
-
-.spotlight details p {
-  max-width: 54ch;
-  padding-bottom: 16px;
-}
-
-.spotlight-screen img {
-  width: 100%;
-  border-radius: 4px;
-}
-
-/* The picture comes first here, so that the lines on their way to it do not cross the text. */
-@media (max-width: 999px) {
-  .spotlight-view {
-    order: -1;
-  }
-}
-
-@media (min-width: 1000px) {
-  .spotlight-grid {
-    grid-template-areas:
-      'copy view'
-      'points view';
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    row-gap: 28px;
-  }
-
-  .spotlight-copy {
-    grid-area: copy;
-  }
-
-  .spotlight-points {
-    grid-area: points;
-  }
-
-  .spotlight-view {
-    grid-area: view;
-    align-self: center;
-  }
-}
-
-/* The scene, set up by spotlight.js: the section stays in view while its points open one by one. */
-@media (min-width: 1000px) {
-  .spotlight.is-scene {
-    height: calc(100svh + 1500px);
-    padding: 0;
-  }
-
-  .is-scene .spotlight-stage {
-    position: sticky;
-    top: 60px;
-    display: grid;
-    align-items: center;
-    height: calc(100svh - 60px);
-  }
-
-  /* Room for the longest open point, so the list does not move the rest around. */
-  .is-scene .spotlight-points {
-    min-height: 372px;
-    border-bottom: 0;
-  }
-
-  .is-scene summary {
-    padding-block: 10px;
-  }
-
-  .is-scene details:not([open]) summary {
-    color: var(--muted);
-  }
-
-  .is-scene details[open] {
-    border-top-color: var(--fg);
-  }
-
-  .is-scene details::details-content {
-    block-size: 0;
-    overflow: clip;
-    transition:
-      block-size 0.35s,
-      content-visibility 0.35s allow-discrete;
-    interpolate-size: allow-keywords;
-  }
-
-  .is-scene details[open]::details-content {
-    block-size: auto;
-  }
-
-  .is-measuring details::details-content {
-    transition: none;
   }
 }
 
@@ -926,6 +815,47 @@ a:hover {
   border-radius: 4px;
   background: var(--shell);
   object-fit: cover;
+}
+
+/* One project with more detail closes the section. */
+.feature {
+  display: grid;
+  align-items: start;
+  gap: 24px clamp(32px, 5vw, 72px);
+  margin-top: 64px;
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+}
+
+.feature > img {
+  width: 100%;
+  border-radius: 4px;
+}
+
+.feature p {
+  max-width: 62ch;
+  margin-top: 8px;
+}
+
+.feature dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 20px 32px;
+  margin-top: 28px;
+}
+
+.feature dt {
+  font-weight: 600;
+}
+
+.feature dd {
+  color: var(--muted);
+}
+
+@media (min-width: 860px) {
+  .feature {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
 }
 
 /* ---------- certifications ---------- */
@@ -1243,23 +1173,18 @@ a:hover {
     height: auto;
   }
 
-  .portrait,
-  .spotlight-screen img {
+  .portrait {
     opacity: 1 !important;
   }
 
   .skills > div,
   .background > div,
   .project,
+  .feature,
   .certifications li {
     opacity: 1 !important;
     visibility: visible !important;
     transform: none !important;
-  }
-
-  .spotlight details::details-content {
-    block-size: auto !important;
-    content-visibility: visible !important;
   }
 }
 

@@ -158,6 +158,7 @@
         "Undergoing OJK's Multi Level Entry (MLE) Officer Development Program as an IT Programmer."
       ],
       "tech": [],
+      "logo": "static/logo-ojk.png",
       "image": ""
     },
     {
@@ -189,6 +190,7 @@
         "Microsoft Azure",
         "RPA"
       ],
+      "logo": "static/logo-deloitte.png",
       "image": "static/deloitteLogo-0b60c0cbd0dd0af7f14b7c5ec9f9e174.jpg"
     },
     {
@@ -216,6 +218,7 @@
         "TypeScript",
         "REST APIs"
       ],
+      "logo": "static/logo-deloitte.png",
       "image": "static/deloitteLogo-0b60c0cbd0dd0af7f14b7c5ec9f9e174.jpg"
     },
     {
@@ -246,6 +249,7 @@
         "MySQL",
         "IoT"
       ],
+      "logo": "static/logo-pertamina-lubricants.png",
       "image": "static/sid-ce2bc7b2942ccd3296961ca7c6f63b54.png"
     },
     {
@@ -264,6 +268,7 @@
         "Completed intensive hands-on training in big data analysis, Python programming, statistical analysis, and machine learning techniques."
       ],
       "tech": [],
+      "logo": "",
       "image": ""
     },
     {
@@ -282,6 +287,7 @@
         "Secured real-time communication with modern encryption."
       ],
       "tech": [],
+      "logo": "",
       "image": "static/mtelemedis-136e78465cc80968e40d4bc3e7f42232.png"
     },
     {
@@ -299,6 +305,7 @@
         "Developed an authorized mobile application that simplifies data management for retired customers by verifying which retirees are active."
       ],
       "tech": [],
+      "logo": "",
       "image": "static/taspen-c4162a2427b0b1d7be598dc88a8a85bf.jpg"
     },
     {
@@ -316,6 +323,7 @@
         "Built a mobile application that internal employees use to submit complaints about work facilities in each division."
       ],
       "tech": [],
+      "logo": "",
       "image": "static/bpbd-aeffa97c64a4a954c02fcfe15892dd65.jpeg"
     },
     {
@@ -334,6 +342,7 @@
         "Guided students through hands-on practice of programming languages."
       ],
       "tech": [],
+      "logo": "",
       "image": "static/labdas-a09cf73041c7a055906c04684c8ff48a.jpeg"
     },
     {
@@ -352,6 +361,7 @@
         "Developed a chat module for real-time communication."
       ],
       "tech": [],
+      "logo": "",
       "image": ""
     },
     {
@@ -369,6 +379,7 @@
         "Trained new students in mobile programming, especially Android."
       ],
       "tech": [],
+      "logo": "",
       "image": "static/aanDU-44820aeaff36bf888dd1ed9874d8ff4c.jpg"
     },
     {
@@ -387,6 +398,7 @@
         "Migrated networks, including Cisco routers and switches, to new devices."
       ],
       "tech": [],
+      "logo": "",
       "image": "static/btn-79b74a849a4979f6f973a07cc5b799ac.jpeg"
     }
   ],

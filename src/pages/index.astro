@@ -6,7 +6,6 @@ import Experience from '../components/Experience.astro';
 import Header from '../components/Header.astro';
 import Projects from '../components/Projects.astro';
 import Skills from '../components/Skills.astro';
-import Spotlight from '../components/Spotlight.astro';
 import StillRing from '../components/StillRing.astro';
 import { cvPath } from '../lib/cv-file.js';
 import { findImage } from '../lib/images.js';
@@ -17,11 +16,13 @@ const cvUrl = `/${cvPath(profile.name)}`;
 const photo = findImage(profile.photo);
 const hasBackground = education.length > 0 || languages.length > 0;
 
+const hasProjects = resume.achievements.length > 0 || Boolean(resume.spotlight.title);
+
 const links = [
   { id: 'about', label: 'About', show: about.length > 0 },
   { id: 'experience', label: 'Experience', show: experience.length > 0 },
   { id: 'skills', label: 'Skills', show: skills.length > 0 },
-  { id: 'projects', label: 'Projects', show: resume.achievements.length > 0 },
+  { id: 'projects', label: 'Projects', show: hasProjects },
   { id: 'certifications', label: 'Certifications', show: resume.certifications.length > 0 },
   { id: 'contact', label: 'Contact', show: true },
 ].filter((link) => link.show);
@@ -123,7 +124,6 @@ const schema = {
     }
 
     {experience.length > 0 && <Experience jobs={experience} />}
-    {resume.spotlight.title && <Spotlight spotlight={resume.spotlight} />}
 
     {
       (skills.length > 0 || hasBackground) && (
@@ -168,7 +168,7 @@ const schema = {
       )
     }
 
-    {resume.achievements.length > 0 && <Projects projects={resume.achievements} />}
+    {hasProjects && <Projects projects={resume.achievements} spotlight={resume.spotlight} />}
     {resume.certifications.length > 0 && <Certifications certifications={resume.certifications} />}
   </main>
 

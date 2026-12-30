@@ -3,12 +3,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
-import { startSpotlight } from './spotlight.js';
 import { startWorld } from './world/world.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
-const REVEAL_GROUPS = ['.skills > div', '.background > div', '.project', '.certifications li'];
+const REVEAL_GROUPS = ['.skills > div', '.background > div', '.project', '.feature', '.certifications li'];
 
 const isBelowScreen = (element) => element.getBoundingClientRect().top > window.innerHeight;
 
@@ -87,7 +86,6 @@ export function startAnimations() {
   // Everything inside is undone if the visitor turns on reduced motion while the page is open.
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     const stopSmoothScroll = smoothScroll();
-    const stopSpotlight = startSpotlight();
     showProgress();
     revealGroups();
     setTitles();
@@ -97,7 +95,6 @@ export function startAnimations() {
     restoreLinkedSection();
     return () => {
       stopSmoothScroll();
-      stopSpotlight();
       stopWorld();
     };
   });

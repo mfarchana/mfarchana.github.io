@@ -3,7 +3,8 @@ import { Image } from 'astro:assets';
 import { findImage } from '../lib/images.js';
 import { formatDate } from '../lib/resume.js';
 
-const { projects } = Astro.props;
+const { projects, spotlight } = Astro.props;
+const screenshot = findImage(spotlight.image);
 ---
 
 <section id="projects" class="section" data-tone="light">
@@ -28,5 +29,34 @@ const { projects } = Astro.props;
         })
       }
     </ul>
+
+    {
+      spotlight.title && (
+        <article class="feature">
+          {screenshot && (
+            <Image
+              src={screenshot}
+              alt={spotlight.imageAlt || `Screenshot of ${spotlight.title}`}
+              widths={[480, 800, 1200]}
+              sizes="(max-width: 859px) 90vw, 560px"
+            />
+          )}
+          <div>
+            <h3>{spotlight.title}</h3>
+            {spotlight.description && <p>{spotlight.description}</p>}
+            {spotlight.points.length > 0 && (
+              <dl>
+                {spotlight.points.map((point) => (
+                  <div>
+                    <dt>{point.title}</dt>
+                    <dd>{point.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
+        </article>
+      )
+    }
   </div>
 </section>
