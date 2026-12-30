@@ -40,7 +40,7 @@
     { key: 'website', label: 'Website', inputType: 'url' },
     { key: 'linkedin', label: 'LinkedIn URL', inputType: 'url' },
     { key: 'github', label: 'GitHub URL', inputType: 'url' },
-    { key: 'photo', label: 'Photo path', hint: `${WEBSITE_ONLY} The ATS CV never includes a photo.` },
+    { key: 'photo', label: 'Photo path', hint: 'Used by the website and the CV. A new photo shows on the CV after you publish.' },
   ];
 
   const INCLUDE_IN_CV = { key: 'cv', label: 'Include in ATS CV', type: 'checkbox', fallback: true };
@@ -68,6 +68,7 @@
       noun: 'skill group',
       fields: [
         { key: 'category', label: 'Category' },
+        INCLUDE_IN_CV,
         { key: 'items', label: 'Skills', type: 'tags', wide: true, hint: 'Separate skills with commas.' },
       ],
       title: (item) => item.category,
@@ -81,6 +82,7 @@
         { key: 'company', label: 'Company' },
         { key: 'type', label: 'Employment type', hint: 'For example Full-time, Contract, Internship or Freelance.' },
         { key: 'location', label: 'Location' },
+        { key: 'url', label: 'Company website', inputType: 'url', hint: 'Optional. Adds a link to the CV.' },
         { key: 'start', label: 'Start', date: true },
         { key: 'end', label: 'End', date: true },
         { key: 'current', label: 'I currently work here', type: 'checkbox' },
@@ -153,6 +155,7 @@
       noun: 'language',
       fields: [
         { key: 'name', label: 'Language' },
+        INCLUDE_IN_CV,
         { key: 'level', label: 'Level', hint: 'For example Native, Professional working proficiency, or a test score.' },
       ],
       title: (item) => item.name,
@@ -574,34 +577,42 @@
 
   // ---------- ATS CV ----------
 
+  const ICONS = {
+    phone:
+      'M2.18 3.46C1.38 4.97 3.43 8.57 5.43 10.57C7.43 12.57 11.03 14.62 12.54 13.82C14.07 13.01 14.42 12.18 13.49 11.39L11.68 9.93C11.5 9.79 11.28 9.7 11.05 9.7C10.82 9.69 10.59 9.76 10.4 9.89L9.54 10.49C9.41 10.58 9.26 10.63 9.1 10.63C8.94 10.63 8.79 10.58 8.66 10.49C8.29 10.22 7.72 9.76 6.98 9.02C6.24 8.29 5.78 7.71 5.51 7.34C5.42 7.21 5.37 7.06 5.37 6.9C5.37 6.74 5.42 6.59 5.51 6.46L6.11 5.6C6.39 5.21 6.37 4.69 6.07 4.32L4.61 2.51C3.82 1.58 2.99 1.93 2.18 3.46Z',
+    email: 'M3 3A1 1 0 0 0 2 4L8 7L14 4A1 1 0 0 0 13 3ZM14 6L8 9L2 6V12A1 1 0 0 0 3 13H13A1 1 0 0 0 14 12Z',
+    website: 'M13.85 6.71L2.54 2.46L6.78 13.78L8.47 9.82L11.73 13.07L13.14 11.66L9.89 8.4Z',
+    location: 'M8 2A5 5 0 0 1 13 7C13 10.5 8 14 8 14C8 14 3 10.5 3 7A5 5 0 0 1 8 2ZM8 5A2 2 0 1 0 8 9A2 2 0 1 0 8 5Z',
+    link: 'M9.21 5H5V4H11V10H10V5.78L4.99 10.79L4.2 10.01Z',
+  };
+
+  const isWebUrl = (url) => /^https?:\/\//i.test(url);
+
+  /** 2022-11 becomes 11/2022; a year alone stays as it is. */
+  const cvDate = (date) => date.split('-').reverse().join('/');
+  const cvRange = (start, end, current) => [cvDate(start), current ? 'Present' : cvDate(end)].filter(Boolean).join(' - ');
+
   /** One plain structure that feeds both the printable sheet and the text export. */
   function buildCv() {
     const { data, priv } = state;
     const profile = data.profile;
     const onCv = (list) => list.filter((item) => item.cv);
-    const joinOrg = (...parts) => parts.filter(Boolean).join(' | ');
+    const joinOrg = (...parts) => parts.filter(Boolean).join(' - ');
 
     const sections = [];
     if (data.summary.trim()) {
-      sections.push({ title: 'Professional Summary', paragraphs: [data.summary.trim()] });
-    }
-
-    const skills = data.skills.filter((group) => group.items.length > 0);
-    if (skills.length > 0) {
-      sections.push({
-        title: 'Core Skills',
-        labelled: skills.map((group) => ({ label: group.category, text: group.items.join(', ') })),
-      });
+      sections.push({ title: 'Summary', paragraphs: [data.summary.trim()] });
     }
 
     const experience = onCv(data.experience);
     if (experience.length > 0) {
       sections.push({
-        title: 'Work Experience',
+        title: 'Experience',
         entries: experience.map((job) => ({
           title: job.role,
-          date: formatRange(job.start, job.end, job.current),
+          date: cvRange(job.start, job.end, job.current),
           org: joinOrg(job.company, job.type, job.location),
+          url: job.url,
           paragraphs: job.summary.trim() ? [job.summary.trim()] : [],
           bullets: job.bullets,
         })),
@@ -614,11 +625,19 @@
         title: 'Education',
         entries: education.map((school) => ({
           title: school.degree,
-          date: formatRange(school.start, school.end, false),
+          date: cvRange(school.start, school.end, false),
           org: joinOrg(school.school, school.location),
           paragraphs: [],
           bullets: school.details,
         })),
+      });
+    }
+
+    const skills = onCv(data.skills).filter((group) => group.items.length > 0);
+    if (skills.length > 0) {
+      sections.push({
+        title: 'Skills',
+        bullets: skills.map((group) => [group.category, group.items.join(', ')].filter(Boolean).join(': ')),
       });
     }
 
@@ -627,7 +646,7 @@
       sections.push({
         title: 'Certifications',
         bullets: certifications.map((cert) => {
-          const date = formatDate(cert.date);
+          const date = cvDate(cert.date);
           return [cert.name, cert.issuer].filter(Boolean).join(', ') + (date ? ` (${date})` : '');
         }),
       });
@@ -639,7 +658,7 @@
         title: 'Projects & Achievements',
         entries: achievements.map((entry) => ({
           title: entry.title,
-          date: formatDate(entry.date),
+          date: cvDate(entry.date),
           org: entry.organization,
           paragraphs: entry.description.trim() ? [entry.description.trim()] : [],
           bullets: [],
@@ -647,7 +666,7 @@
       });
     }
 
-    const languages = data.languages.filter((language) => language.name.trim());
+    const languages = onCv(data.languages).filter((language) => language.name.trim());
     if (languages.length > 0) {
       sections.push({
         title: 'Languages',
@@ -660,17 +679,28 @@
     return {
       name: profile.name,
       headline: profile.headline,
+      photo: profile.photo.trim().replace(/^\/+/, ''),
       contact: [
-        profile.location,
-        priv.phone.trim(),
-        profile.email,
-        bareUrl(profile.website),
-        bareUrl(profile.linkedin),
-        bareUrl(profile.github),
-      ].filter(Boolean),
+        { icon: 'phone', text: priv.phone.trim() },
+        { icon: 'email', text: profile.email, url: `mailto:${profile.email}` },
+        { icon: 'website', text: bareUrl(profile.website), url: isWebUrl(profile.website) && profile.website },
+        { icon: 'location', text: profile.location },
+      ].filter((row) => row.text),
       sections,
     };
   }
+
+  function svg(tag, attributes, ...children) {
+    const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+    element.append(...children);
+    return element;
+  }
+
+  const cvIcon = (name) =>
+    svg('svg', { class: 'cv-icon', viewBox: '0 0 16 16', 'aria-hidden': 'true' }, svg('path', { d: ICONS[name], 'fill-rule': 'evenodd' }));
+  const dottedLine = () => svg('svg', { class: 'cv-dots', 'aria-hidden': 'true' }, svg('line', { x1: '0.66pt', y1: '50%', x2: '100%', y2: '50%' }));
+  const maybeLink = (text, url) => (url ? h('a', { href: url }, text) : text);
 
   const bulletList = (bullets) => h('ul', null, bullets.map((bullet) => h('li', null, bullet)));
 
@@ -679,7 +709,8 @@
       'div',
       { class: 'cv-entry' },
       h('div', { class: 'cv-row' }, h('h3', null, entry.title), entry.date && h('span', { class: 'cv-date' }, entry.date)),
-      entry.org && h('p', { class: 'cv-org' }, entry.org),
+      entry.org &&
+        h('p', { class: 'cv-org' }, isWebUrl(entry.url) ? h('a', { href: entry.url }, entry.org, ' ', cvIcon('link')) : entry.org),
       entry.paragraphs.map((paragraph) => h('p', null, paragraph)),
       entry.bullets.length > 0 && bulletList(entry.bullets),
     );
@@ -691,18 +722,26 @@
       { class: 'sheet' },
       h(
         'header',
-        null,
-        h('h1', null, cv.name || 'Your name'),
-        cv.headline && h('p', { class: 'cv-headline' }, cv.headline),
-        cv.contact.length > 0 && h('p', { class: 'cv-contact' }, cv.contact.join(' | ')),
+        { class: 'cv-head' },
+        cv.photo && h('img', { class: 'cv-photo', src: `../${cv.photo}`, alt: '', onerror: (event) => event.target.remove() }),
+        h(
+          'div',
+          { class: 'cv-title' },
+          h('h1', null, cv.name || 'Your name'),
+          cv.headline && h('p', { class: 'cv-headline' }, cv.headline),
+        ),
+        h(
+          'ul',
+          { class: 'cv-contact' },
+          cv.contact.map((row) => h('li', null, cvIcon(row.icon), maybeLink(row.text, row.url))),
+        ),
       ),
       cv.sections.map((section) =>
         h(
           'section',
           null,
-          h('h2', null, section.title),
+          h('h2', null, section.title, dottedLine()),
           (section.paragraphs || []).map((paragraph) => h('p', null, paragraph)),
-          (section.labelled || []).map((row) => h('p', null, h('strong', null, `${row.label}: `), row.text)),
           (section.entries || []).map(renderCvEntry),
           section.bullets && bulletList(section.bullets),
         ),
@@ -711,11 +750,10 @@
   }
 
   function cvToText(cv) {
-    const lines = [cv.name, cv.headline, cv.contact.join(' | ')].filter(Boolean);
+    const lines = [cv.name, cv.headline, cv.contact.map((row) => row.text).join(' | ')].filter(Boolean);
     for (const section of cv.sections) {
       lines.push('', section.title.toUpperCase());
       for (const paragraph of section.paragraphs || []) lines.push(paragraph);
-      for (const row of section.labelled || []) lines.push(`${row.label}: ${row.text}`);
       for (const [index, entry] of (section.entries || []).entries()) {
         if (index > 0) lines.push('');
         lines.push([entry.title, entry.date].filter(Boolean).join(' | '));
@@ -771,7 +809,7 @@
         { class: 'no-print' },
         sectionHead(
           'ATS CV',
-          'Built from your data: one column, standard headings, real text and no photo, so applicant tracking systems can read it.',
+          'Built from your data, with standard headings and real text, so applicant tracking systems can read it.',
         ),
       ),
       h(

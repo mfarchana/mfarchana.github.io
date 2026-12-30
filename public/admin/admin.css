@@ -1,16 +1,16 @@
 /* Layout idea: fixed section rail on the left, one editing column on the right,
-   and an A4 "paper" preview for the ATS CV that prints on its own. */
+   and a "paper" preview for the ATS CV that prints on its own. */
 :root {
-  --bg: #f2f5f3;
+  --bg: #fffaf5;
   --surface: #ffffff;
-  --ink: #14201b;
-  --muted: #5a6a63;
-  --line: #d3dcd7;
-  --accent: #207561;
+  --ink: #2b2e24;
+  --muted: #595e4b;
+  --line: #d5d5c8;
+  --accent: #6b705c;
   --accent-ink: #ffffff;
-  --accent-soft: #e2f1ec;
-  --warn: #8a5300;
-  --warn-soft: #fbefd9;
+  --accent-soft: #f1f1ea;
+  --warn: #87523a;
+  --warn-soft: #ffe8d6;
   --danger: #b3261e;
   --radius: 8px;
   --font: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -19,16 +19,16 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f1613;
-    --surface: #18221e;
-    --ink: #e5eeea;
-    --muted: #93a59c;
-    --line: #2b3a34;
-    --accent: #56c7a6;
-    --accent-ink: #06231a;
-    --accent-soft: #1b3229;
-    --warn: #f0c070;
-    --warn-soft: #33290f;
+    --bg: #1d1f18;
+    --surface: #282b21;
+    --ink: #f6ece2;
+    --muted: #b7b7a4;
+    --line: #434738;
+    --accent: #ddbea9;
+    --accent-ink: #2b2e24;
+    --accent-soft: #3b3a2d;
+    --warn: #e0ae92;
+    --warn-soft: #43301f;
     --danger: #ff8a80;
     color-scheme: dark;
   }
@@ -406,39 +406,40 @@ input[type="checkbox"] {
   color: var(--danger);
 }
 
-/* ---------- ATS CV sheet: always black on white, like the printed page ---------- */
+/* ---------- ATS CV sheet: black on white, measured from the owner's original CV (US Letter) ---------- */
+@font-face {
+  font-family: 'CV Roboto';
+  src: url('fonts/roboto-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: 'CV Roboto';
+  src: url('fonts/roboto-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+}
+
+@font-face {
+  font-family: 'CV Montserrat';
+  src: url('fonts/montserrat-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+}
+
 .sheet-wrap {
   overflow-x: auto;
 }
 
 .sheet {
-  width: 210mm;
+  width: 612pt;
   max-width: 100%;
-  min-height: 297mm;
+  min-height: 792pt;
   margin: 0 auto;
-  padding: 12mm 14mm;
+  padding: 39.1pt 39.7pt;
   background: #ffffff;
-  color: #111111;
+  color: #222222;
   border: 1px solid var(--line);
-  font: 10pt/1.35 Arial, Helvetica, "Liberation Sans", sans-serif;
-}
-
-.sheet h1 {
-  font-size: 20pt;
-  line-height: 1.15;
-}
-
-.sheet h2 {
-  margin: 9pt 0 4pt;
-  padding-bottom: 1pt;
-  border-bottom: 1px dotted #555555;
-  font-size: 10pt;
-  text-transform: uppercase;
-  break-after: avoid;
-}
-
-.sheet h3 {
-  font-size: 10pt;
+  font: 400 9.25pt/11.89pt 'CV Roboto', Roboto, Arial, sans-serif;
+  font-variant-ligatures: none; /* joined letters such as "ffi" can go missing when software reads a PDF */
 }
 
 .sheet p {
@@ -446,31 +447,135 @@ input[type="checkbox"] {
 }
 
 .sheet ul {
-  margin: 2pt 0 0;
-  padding-left: 14pt;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.sheet li {
-  margin: 0;
+.sheet a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.cv-head {
+  display: grid;
+  grid-template-columns: 79.3pt 205pt minmax(0, 1fr);
+  column-gap: 26.45pt;
+  min-height: 79.9pt;
+}
+
+.cv-head:not(:has(.cv-photo)) {
+  grid-template-columns: 310.75pt minmax(0, 1fr);
+}
+
+.cv-photo {
+  width: 79.3pt;
+  height: 79.3pt;
+  margin-top: 0.55pt;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.sheet h1 {
+  max-width: 165pt;
+  margin-top: 1.1pt;
+  font: 700 17pt/19.6pt 'CV Montserrat', Montserrat, Arial, sans-serif;
 }
 
 .cv-headline {
-  margin-top: 2pt;
-  font-size: 10.5pt;
+  padding-top: 2.9pt;
+  font-size: 10pt;
+  line-height: 12.85pt;
 }
 
-.cv-contact {
-  margin-top: 4pt;
-  font-size: 9.5pt;
-  color: #333333;
+.sheet .cv-contact {
+  margin-left: -11.4pt;
 }
 
-.cv-entry {
-  margin-top: 5pt;
+.cv-contact li {
+  display: flex;
+  margin-bottom: 3.97pt;
+  overflow-wrap: anywhere;
 }
 
-.cv-entry:first-of-type {
-  margin-top: 0;
+.cv-icon {
+  flex: none;
+  width: 10.57pt;
+  height: 10.57pt;
+  fill: currentColor;
+}
+
+.cv-contact .cv-icon {
+  margin: 1.2pt 5.25pt 0 0;
+}
+
+.sheet h2 {
+  margin: 35.4pt 0 13.5pt;
+  font-size: 10.57pt;
+  font-weight: 500;
+  letter-spacing: 0.99pt;
+  line-height: 13.6pt;
+  text-transform: uppercase;
+  break-after: avoid;
+}
+
+.cv-dots {
+  display: block;
+  width: 100%;
+  height: 1.32pt;
+  margin-top: 2.8pt;
+  overflow: visible;
+}
+
+.cv-dots line {
+  stroke: #888888;
+  stroke-width: 1.32pt;
+  stroke-linecap: round;
+  stroke-dasharray: 0 2.644pt;
+}
+
+.sheet h2 + p {
+  padding-top: 2.45pt;
+}
+
+.sheet h3 {
+  font-size: inherit;
+  font-weight: 500;
+  line-height: inherit;
+}
+
+.sheet p + p,
+.sheet p + ul,
+.sheet ul + p {
+  margin-top: 5.3pt;
+}
+
+.sheet .cv-org + p,
+.sheet .cv-org + ul,
+.sheet .cv-row + p:not(.cv-org),
+.sheet .cv-row + ul,
+.sheet section li + li {
+  margin-top: 2.65pt;
+}
+
+.sheet section li {
+  position: relative;
+  padding-left: 10.55pt;
+}
+
+.sheet section li::before {
+  position: absolute;
+  top: 4.55pt;
+  left: 0.65pt;
+  width: 2.6pt;
+  height: 2.6pt;
+  border-radius: 50%;
+  background: #222222;
+  content: '';
+}
+
+.cv-entry + .cv-entry {
+  margin-top: 14.55pt;
 }
 
 .cv-row {
@@ -481,14 +586,23 @@ input[type="checkbox"] {
   break-after: avoid;
 }
 
+.cv-date,
+.cv-org {
+  color: #888888;
+}
+
 .cv-date {
   flex: none;
-  color: #333333;
 }
 
 .cv-org {
-  color: #333333;
   break-after: avoid;
+}
+
+.cv-org .cv-icon {
+  display: inline-block;
+  margin: -2pt 0 -2pt -2pt;
+  vertical-align: middle;
 }
 
 /* ---------- small screens ---------- */
@@ -520,22 +634,42 @@ input[type="checkbox"] {
   .fields {
     grid-template-columns: minmax(0, 1fr);
   }
+}
 
+/* Not for print: a printed page is narrower than 760px too. */
+@media screen and (max-width: 760px) {
   .sheet {
     padding: 8mm;
+  }
+
+  .sheet .cv-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+  }
+
+  .sheet .cv-contact {
+    margin-left: 0;
   }
 }
 
 /* ---------- print: only the CV sheet ---------- */
 @page {
-  size: A4;
-  margin: 12mm 14mm;
+  size: 612pt 792pt;
+  margin: 39.1pt 39.7pt 40pt;
+
+  @bottom-right {
+    color: #888888;
+    font: 9.25pt 'CV Roboto', Roboto, Arial, sans-serif;
+    content: counter(page) ' / ' counter(pages);
+  }
 }
 
 @media print {
   html,
   body {
     background: #ffffff;
+    print-color-adjust: exact; /* otherwise the browser darkens the greys and drops the bullets */
   }
 
   .topbar,

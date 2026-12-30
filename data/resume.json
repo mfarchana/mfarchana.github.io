@@ -50,6 +50,7 @@
   "skills": [
     {
       "category": "Backend",
+      "cv": false,
       "items": [
         ".NET",
         "REST APIs",
@@ -60,6 +61,7 @@
     },
     {
       "category": "Frontend",
+      "cv": false,
       "items": [
         "Angular",
         "Blazor",
@@ -71,6 +73,7 @@
     },
     {
       "category": "Data & Cloud",
+      "cv": false,
       "items": [
         "SQL",
         "MySQL",
@@ -79,6 +82,7 @@
     },
     {
       "category": "Automation & Integration",
+      "cv": false,
       "items": [
         "Robotic Process Automation (RPA)",
         "CoreTax integration",
@@ -88,6 +92,7 @@
     },
     {
       "category": "Mobile",
+      "cv": false,
       "items": [
         "Flutter",
         "Android (Kotlin)",
@@ -96,6 +101,7 @@
     },
     {
       "category": "Other",
+      "cv": false,
       "items": [
         "Framework and dependency modernization",
         "Cisco routers and switches",
@@ -109,6 +115,7 @@
       "company": "Deloitte Touche Solutions (Tax & Legal)",
       "type": "",
       "location": "",
+      "url": "https://www2.deloitte.com/id/en.html",
       "start": "2022-11",
       "end": "2026-07",
       "current": false,
@@ -137,6 +144,7 @@
       "company": "PT Pertamina Lubricants",
       "type": "Internship",
       "location": "",
+      "url": "https://www.pertaminalubricants.com/",
       "start": "2021-10",
       "end": "2022-11",
       "current": false,
@@ -310,7 +318,7 @@
       "name": "IoT Fundamentals: Big Data & Analytics",
       "issuer": "",
       "date": "2021",
-      "cv": true,
+      "cv": false,
       "url": "",
       "image": "static/bigdata-11208a2739492f53ef67b73d2ceab765.jpg"
     },
@@ -318,7 +326,7 @@
       "name": "PCAP: Programming Essentials in Python",
       "issuer": "",
       "date": "2021",
-      "cv": true,
+      "cv": false,
       "url": "",
       "image": "static/Python-d7788bc680312a245a1ad975000b21d9.jpg"
     },
@@ -326,7 +334,7 @@
       "name": "Build a Firebase Android Application",
       "issuer": "Coursera",
       "date": "2020",
-      "cv": true,
+      "cv": false,
       "url": "",
       "image": "static/CourseraApp-8377930760a60876f95e1640a43b89fb.jpg"
     },
@@ -334,7 +342,7 @@
       "name": "Build a Firebase Web Application",
       "issuer": "Coursera",
       "date": "2020",
-      "cv": true,
+      "cv": false,
       "url": "",
       "image": "static/CourseraWeb-a4a030a584c515776857c4e0b1550d23.jpg"
     },
@@ -342,7 +350,7 @@
       "name": "Creating an Interactive Story with Flutter",
       "issuer": "Coursera",
       "date": "2020",
-      "cv": true,
+      "cv": false,
       "url": "",
       "image": "static/CourseraFlutter-c3ebf67533ef1355ca93d35a497e0cdd.jpg"
     },
@@ -358,7 +366,7 @@
       "name": "Kotlin Android Developer Expert",
       "issuer": "",
       "date": "2018",
-      "cv": true,
+      "cv": false,
       "url": "",
       "image": "static/Kotlin-dbcafc8ecbff38f384b916e7081817fc.jpg"
     },
@@ -384,7 +392,7 @@
       "title": "AyoDolan mobile app",
       "organization": "",
       "date": "2021",
-      "cv": true,
+      "cv": false,
       "description": "Developed a smartphone app that lets users scan for tourist attractions using just their phone.",
       "image": "static/ayodolan-bb6b1fdfad0c4b2d58c1064ec0ee1c1d.png"
     },
@@ -408,7 +416,7 @@
       "title": "3rd Place, IT Network/System Administrator, Lomba Kompetensi Siswa",
       "organization": "Central Java Province",
       "date": "2016",
-      "cv": true,
+      "cv": false,
       "description": "Represented SMK Negeri 1 Cilacap at the provincial competition after winning 1st place at the Cilacap Regency level.",
       "image": "static/Prov-d11550f4b8c9a4c715230b3243c1272d.jpg"
     },
@@ -424,10 +432,12 @@
   "languages": [
     {
       "name": "Indonesian",
+      "cv": false,
       "level": ""
     },
     {
       "name": "English",
+      "cv": false,
       "level": ""
     }
   ]
