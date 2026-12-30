@@ -218,6 +218,15 @@ a:hover {
   font-size: 0.9375rem;
 }
 
+.scroll-progress {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--mint);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
 /* ---------- hero ---------- */
 .hero {
   overflow: hidden;
@@ -423,6 +432,175 @@ a:hover {
   margin-top: 2px;
 }
 
+.track-line {
+  display: none;
+}
+
+/* Pinned timeline. The script adds .is-pinned on wide screens where all of it fits.
+   Hidden overflow is clipped, not scrollable, so the sideways track cannot trap anyone. */
+.is-pinned {
+  --rail: 40px;
+  padding-block: 0;
+}
+
+.is-pinned .stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+  max-width: none;
+  min-height: 100vh;
+  padding: 84px 0 28px;
+  overflow: clip;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.is-pinned h2 {
+  padding-inline: var(--edge);
+}
+
+.is-pinned .track {
+  position: relative;
+  display: flex;
+  gap: 96px;
+  width: 100%;
+  padding: var(--rail) var(--edge) 0;
+}
+
+.is-pinned .track::after {
+  flex: 0 0 1px;
+  margin-left: calc(var(--edge) - 96px);
+  content: '';
+}
+
+.is-pinned .chapters {
+  display: contents;
+}
+
+.is-pinned .station {
+  position: relative;
+  flex: none;
+}
+
+/* Rail: a faint line under the whole track, and a green one drawn over it. */
+.is-pinned .track-line {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  display: block;
+  width: var(--track-width, 100%);
+  height: 2px;
+  background: var(--green);
+  transform-origin: left;
+}
+
+.is-pinned .station::before {
+  position: absolute;
+  top: calc(-1 * var(--rail));
+  left: 0;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--green);
+  background: var(--paper);
+  content: '';
+  transition: background-color 0.3s;
+}
+
+.is-pinned .station.is-reached::before {
+  background: var(--green);
+}
+
+.is-pinned .station > * {
+  opacity: 0.25;
+  transform: translateX(40px);
+  transition:
+    opacity 0.5s,
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.is-pinned .station.is-reached > * {
+  opacity: 1;
+  transform: none;
+}
+
+.is-pinned .chapter {
+  grid-template-columns: 210px 620px;
+  gap: 0 40px;
+  padding-bottom: 0;
+}
+
+.is-pinned .chapter-main::before,
+.is-pinned .chapter-main::after {
+  content: none;
+}
+
+.is-pinned .bullets {
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.is-pinned .chapter .tags {
+  margin-top: 16px;
+}
+
+.is-pinned .subheading {
+  padding-top: 0;
+}
+
+.is-pinned .roles {
+  display: grid;
+  grid-auto-columns: 330px;
+  grid-auto-flow: column;
+  grid-template-rows: auto auto;
+  gap: 24px 48px;
+  border-bottom: 0;
+}
+
+.is-pinned .role {
+  display: block;
+  padding-block: 14px 0;
+}
+
+/* Laptops: tighter, so that every role still fits below the header. */
+@media (max-height: 760px) {
+  .is-pinned {
+    --rail: 32px;
+  }
+
+  .is-pinned .stage {
+    gap: 12px;
+    padding: 72px 0 12px;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .is-pinned h2 {
+    font-size: 1.75rem;
+  }
+
+  .is-pinned .bullets {
+    gap: 4px;
+    margin-top: 10px;
+  }
+
+  .is-pinned .chapter .tags {
+    margin-top: 12px;
+  }
+
+  .is-pinned .roles {
+    grid-auto-columns: 370px;
+    gap: 14px 48px;
+    margin-top: 12px;
+  }
+
+  .is-pinned .role {
+    padding-top: 10px;
+  }
+}
+
 /* ---------- skills, education, languages ---------- */
 .skills {
   margin-top: 32px;
@@ -607,6 +785,18 @@ a:hover {
 
   .certifications .period {
     grid-column: 1 / -1;
+  }
+}
+
+/* Printing must not depend on having scrolled past everything first. */
+@media print {
+  .skills > div,
+  .background > div,
+  .project,
+  .certifications li {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
   }
 }
 
