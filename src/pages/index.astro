@@ -42,21 +42,35 @@ const schema = {
 ---
 
 <Base title={[profile.name, profile.headline].filter(Boolean).join(': ')} description={summary} schema={schema}>
+  <script is:inline>
+    // Decides before the first paint whether the hero gets the 3D scene, so its height never changes later.
+    // Reduced motion, data saver, very small devices and browsers without WebGL 2 keep the still image.
+    if (
+      matchMedia('(prefers-reduced-motion: no-preference)').matches &&
+      'WebGL2RenderingContext' in window &&
+      !navigator.connection?.saveData &&
+      (navigator.deviceMemory ?? 8) > 2
+    ) {
+      document.documentElement.classList.add('hero-3d');
+    }
+  </script>
   <a class="skip-link" href="#main">Skip to content</a>
   <Header name={profile.name} cvUrl={cvUrl} links={links} />
 
   <main id="main">
     <section id="top" class="hero">
-      <div class="wrap hero-copy">
-        <h1>{profile.name}</h1>
-        <p class="headline">{profile.headline}</p>
-        <div class="actions">
-          <a class="button" href={cvUrl} download>Download CV</a>
-          {profile.email && <a class="button button-outline" href={`mailto:${profile.email}`}>Email me</a>}
+      <div class="hero-stage">
+        <div class="wrap hero-copy">
+          <h1>{profile.name}</h1>
+          <p class="headline">{profile.headline}</p>
+          <div class="actions">
+            <a class="button" href={cvUrl} download>Download CV</a>
+            {profile.email && <a class="button button-outline" href={`mailto:${profile.email}`}>Email me</a>}
+          </div>
         </div>
+        <DotField columns={72} rows={12} class="dot-field-wide" />
+        <DotField columns={24} rows={10} class="dot-field-narrow" />
       </div>
-      <DotField columns={72} rows={12} class="dot-field-wide" />
-      <DotField columns={24} rows={10} class="dot-field-narrow" />
     </section>
 
     {

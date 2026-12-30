@@ -1,15 +1,21 @@
-/* Layout idea: a deep green opening where scattered amber dots settle into a green grid,
-   then a quiet light page. Amber marks "manual", green marks "automated". */
+/* Layout idea: an olive opening where scattered terracotta dots settle into a cream grid,
+   then a quiet warm page. Terracotta marks "manual", cream marks "automated". */
 :root {
-  --pine: #0d342b;
-  --paper: #f7faf8;
-  --tint: #e9f1ed;
-  --ink: #15231e;
-  --muted: #53665e;
-  --line: #cbd9d2;
-  --green: #1d6b58;
-  --mint: #7fdcbf;
-  --amber: #f0ad4e;
+  /* The palette. The 3D scene repeats terracotta and cream in hero-shaders.js. */
+  --terracotta: #cb997e;
+  --blush: #ddbea9;
+  --cream: #ffe8d6;
+  --sage-light: #b7b7a4;
+  --sage: #a5a58d;
+  --olive: #6b705c;
+
+  /* Shades of it: a paler page, and darker tones for text that has to be easy to read. */
+  --paper: #fffaf5;
+  --ink: #2b2e24;
+  --muted: #595e4b;
+  --clay: #87523a;
+
+  --focus: var(--clay);
   --font: 'Archivo Variable', 'Segoe UI', Roboto, Arial, sans-serif;
   --gutter: clamp(20px, 5vw, 48px);
   color-scheme: light;
@@ -92,7 +98,7 @@ svg {
 }
 
 a {
-  color: var(--green);
+  color: var(--clay);
   text-underline-offset: 0.2em;
 }
 
@@ -101,7 +107,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 3px solid var(--amber);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -117,7 +123,7 @@ a:hover {
 }
 
 .section-tint {
-  background: var(--tint);
+  background: var(--cream);
 }
 
 /* Neighbours on the same background share one gap instead of doubling it. */
@@ -140,7 +146,7 @@ a:hover {
   left: 12px;
   top: -80px;
   padding: 10px 16px;
-  background: var(--amber);
+  background: var(--terracotta);
   color: var(--ink);
 }
 
@@ -152,18 +158,18 @@ a:hover {
 .button {
   display: inline-block;
   padding: 12px 22px;
-  border: 2px solid var(--mint);
+  border: 2px solid var(--cream);
   border-radius: 6px;
-  background: var(--mint);
-  color: #06231b;
+  background: var(--cream);
+  color: var(--ink);
   font-weight: 650;
   line-height: 1.2;
   text-decoration: none;
 }
 
 .button:hover {
-  border-color: #ffffff;
-  background: #ffffff;
+  border-color: var(--blush);
+  background: var(--blush);
 }
 
 .button-outline {
@@ -172,7 +178,7 @@ a:hover {
 }
 
 .button-outline:hover {
-  color: #06231b;
+  color: var(--ink);
 }
 
 .button-small {
@@ -181,11 +187,17 @@ a:hover {
 }
 
 /* ---------- header ---------- */
+.site-header,
+.hero,
+.contact {
+  --focus: var(--cream);
+}
+
 .site-header {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--pine);
+  background: var(--olive);
   color: #ffffff;
 }
 
@@ -222,16 +234,20 @@ a:hover {
   position: absolute;
   inset: auto 0 0;
   height: 3px;
-  background: var(--mint);
+  background: var(--terracotta);
   transform: scaleX(0);
   transform-origin: left;
 }
 
 /* ---------- hero ---------- */
 .hero {
-  overflow: hidden;
-  background: var(--pine);
+  overflow: clip;
+  background: var(--olive);
   color: #ffffff;
+}
+
+.hero h1 {
+  color: var(--cream);
 }
 
 .hero-copy {
@@ -241,7 +257,6 @@ a:hover {
 .headline {
   max-width: 40ch;
   margin-top: 20px;
-  color: #cfe5dc;
   font-size: clamp(1.125rem, 1rem + 0.7vw, 1.5rem);
   line-height: 1.4;
 }
@@ -259,7 +274,7 @@ a:hover {
 
 .dot-field path {
   fill: none;
-  stroke: color-mix(in oklab, var(--mint) var(--order), var(--amber));
+  stroke: color-mix(in oklab, var(--cream) var(--order), var(--terracotta));
   stroke-width: 5;
   stroke-linecap: round;
 }
@@ -268,9 +283,65 @@ a:hover {
   display: none;
 }
 
+.hero-canvas {
+  display: none;
+}
+
+/* 3D version: the stage stays on screen while scrolling through .hero puts the dots in order.
+   Low windows, such as a phone on its side, keep the still image. */
+@media (min-height: 560px) {
+  .hero-3d .hero {
+    --header: 60px;
+    height: calc(200svh - var(--header));
+  }
+
+  .hero-3d .hero-stage {
+    position: sticky;
+    top: var(--header);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: calc(100svh - var(--header));
+    overflow: clip;
+  }
+
+  .hero-3d .hero-copy {
+    position: relative;
+  }
+
+  .hero-3d .hero-canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.9s;
+  }
+
+  .hero-3d .hero-canvas.is-ready {
+    opacity: 1;
+  }
+
+  .hero-3d .dot-field {
+    transition: opacity 0.9s;
+  }
+
+  .hero-3d .hero-canvas.is-ready ~ .dot-field {
+    opacity: 0;
+  }
+}
+
+@media (min-height: 560px) and (max-width: 860px) {
+  .hero-3d .hero {
+    --header: 0px;
+    height: 160svh;
+  }
+}
+
 /* ---------- key numbers ---------- */
 .highlights {
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--sage-light);
 }
 
 .highlights dl {
@@ -288,7 +359,7 @@ a:hover {
 }
 
 .highlights dd {
-  color: var(--green);
+  color: var(--clay);
   font-size: 2.25rem;
   font-stretch: 112%;
   font-weight: 700;
@@ -340,7 +411,7 @@ a:hover {
 .chapter-main::after {
   position: absolute;
   left: -42px;
-  background: var(--green);
+  background: var(--olive);
   content: '';
 }
 
@@ -369,7 +440,7 @@ a:hover {
 
 .chapter-image {
   width: 100%;
-  border: 1px solid var(--line);
+  border: 1px solid var(--sage-light);
   border-radius: 6px;
 }
 
@@ -388,7 +459,7 @@ a:hover {
 }
 
 .bullets li::marker {
-  color: var(--green);
+  color: var(--olive);
 }
 
 .tags {
@@ -399,7 +470,7 @@ a:hover {
 
 .tags li {
   padding: 3px 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--sage-light);
   border-radius: 4px;
   background: #ffffff;
   font-size: 0.9375rem;
@@ -415,7 +486,7 @@ a:hover {
 
 .roles {
   margin-top: 20px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--sage-light);
 }
 
 .role {
@@ -424,7 +495,7 @@ a:hover {
   align-items: baseline;
   gap: 4px 72px;
   padding-block: 20px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--sage-light);
 }
 
 .role p {
@@ -485,7 +556,7 @@ a:hover {
   flex: none;
 }
 
-/* Rail: a faint line under the whole track, and a green one drawn over it. */
+/* Rail: the line drawn along the track while scrolling. */
 .is-pinned .track-line {
   position: absolute;
   top: 6px;
@@ -493,7 +564,7 @@ a:hover {
   display: block;
   width: var(--track-width, 100%);
   height: 2px;
-  background: var(--green);
+  background: var(--olive);
   transform-origin: left;
 }
 
@@ -503,27 +574,35 @@ a:hover {
   left: 0;
   width: 14px;
   height: 14px;
-  border: 2px solid var(--green);
+  border: 2px solid var(--sage);
   background: var(--paper);
   content: '';
-  transition: background-color 0.3s;
+  transition:
+    background-color 0.3s,
+    border-color 0.3s;
 }
 
 .is-pinned .station.is-reached::before {
-  background: var(--green);
+  border-color: var(--olive);
+  background: var(--olive);
 }
 
 .is-pinned .station > * {
-  opacity: 0.25;
   transform: translateX(40px);
-  transition:
-    opacity 0.5s,
-    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .is-pinned .station.is-reached > * {
-  opacity: 1;
   transform: none;
+}
+
+/* Roles still to come are grey, but dark enough to read. */
+.is-pinned .station :is(h3, h4, p, li) {
+  transition: color 0.5s;
+}
+
+.is-pinned .station:not(.is-reached) :is(h3, h4, p, li) {
+  color: var(--muted);
 }
 
 .is-pinned .chapter {
@@ -611,7 +690,7 @@ a:hover {
   grid-template-columns: 260px minmax(0, 1fr);
   gap: 10px 72px;
   padding-block: 16px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--sage-light);
 }
 
 .skills dt {
@@ -654,16 +733,16 @@ a:hover {
 .project img {
   width: 100%;
   aspect-ratio: 16 / 10;
-  border: 1px solid var(--line);
+  border: 1px solid var(--sage-light);
   border-radius: 6px;
-  background: var(--tint);
+  background: var(--cream);
   object-fit: cover;
 }
 
 /* ---------- certifications ---------- */
 .certifications {
   margin-top: 32px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--sage-light);
 }
 
 .certifications li {
@@ -672,7 +751,7 @@ a:hover {
   align-items: baseline;
   gap: 4px 24px;
   padding-block: 14px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--sage-light);
 }
 
 .certification-name .organization {
@@ -683,13 +762,13 @@ a:hover {
 /* ---------- contact ---------- */
 .contact {
   padding-block: clamp(56px, 8vw, 96px);
-  background: var(--pine);
-  color: #cfe5dc;
+  background: var(--olive);
+  color: #ffffff;
 }
 
 .contact h2 {
   margin-bottom: 20px;
-  color: #ffffff;
+  color: var(--cream);
 }
 
 .contact a {
@@ -742,6 +821,13 @@ a:hover {
 
   html {
     scroll-padding-top: 16px;
+  }
+
+  /* The header scrolls away here, so the line sits at the top of the screen instead. */
+  .scroll-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 11;
   }
 
   .chapter,

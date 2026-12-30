@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { pinExperience } from './experience-timeline.js';
+import { startHero } from './hero.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -89,6 +90,7 @@ export function startAnimations() {
   // Everything inside is undone if the visitor turns on reduced motion while the page is open.
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     const stopSmoothScroll = smoothScroll();
+    const stopHero = startHero();
     const unpinExperience = pinExperience();
     showProgress();
     revealGroups();
@@ -98,6 +100,7 @@ export function startAnimations() {
     restoreLinkedSection();
     return () => {
       stopSmoothScroll();
+      stopHero();
       unpinExperience();
     };
   });
