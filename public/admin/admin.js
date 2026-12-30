@@ -41,6 +41,10 @@
     { key: 'linkedin', label: 'LinkedIn URL', inputType: 'url' },
     { key: 'github', label: 'GitHub URL', inputType: 'url' },
     { key: 'photo', label: 'Photo path', hint: 'Used by the website and the CV. A new photo shows on the CV after you publish.' },
+    { key: 'heroPhoto', label: 'Opening photo path', hint: 'A cut-out of you with a transparent background (PNG). Leave it empty to show none.' },
+    { key: 'heroBackground', label: 'Opening background path', hint: 'The dark picture behind you at the top of the website.' },
+    { key: 'aboutPhoto', label: 'About photo path', hint: 'Leave it empty to use the normal photo.' },
+    { key: 'aboutPhotoAlt', label: 'What the About photo shows', hint: 'Read aloud to visitors who cannot see it.' },
   ];
 
   const SPOTLIGHT_FIELDS = [
@@ -120,7 +124,7 @@
         },
         { key: 'tech', label: 'Technologies', type: 'tags', wide: true, hint: `${WEBSITE_ONLY} Separate with commas.` },
         { key: 'logo', label: 'Logo path', wide: true, hint: `${IMAGE_HINT} It is shown on a white background.` },
-        { key: 'image', label: 'Image path', wide: true, hint: 'Kept with the role, but not shown on the website at the moment.' },
+        { key: 'image', label: 'Image path', wide: true, hint: 'Shown when the role is opened, if there is no logo.' },
       ],
       title: (item) => item.role,
       sub: (item) => [item.company, formatRange(item.start, item.end, item.current)].filter(Boolean).join(' · '),

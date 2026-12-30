@@ -14,40 +14,58 @@ const groups = resume.skills.map((group) => ({
 }));
 ---
 
-<h2>Skills</h2>
-{/* Both the hint and the panel are switched on by skills.js. Without it the list is still complete. */}
-<p class="evidence-hint" hidden>Pick an underlined skill to see where it was used.</p>
-<div class="skills-layout">
-  <dl class="skills">
-    {
-      groups.map((group) => (
-        <div>
-          <dt>{group.category}</dt>
-          <dd>
-            <ul class="tags">
-              {group.items.map((item) => <li data-evidence={item.found}>{item.name}</li>)}
-            </ul>
-          </dd>
-        </div>
-      ))
-    }
-  </dl>
-
-  <div class="evidence" hidden>
-    <div aria-live="polite">
-      <p class="evidence-skill"></p>
-      <ul>
+<section id="skills" class="section">
+  <div class="wrap">
+    <h2>Skills <em>and tools</em></h2>
+    {/* Both the hint and the panel are switched on by skills.js. Without it the list is still complete. */}
+    <p class="evidence-hint" hidden>Pick an outlined skill to see where I used it.</p>
+    <div class="skills-layout">
+      <dl class="skills">
         {
-          evidence.map((item, index) =>
-            used.has(index) && (
-              <li data-index={index} hidden>
-                <span class="evidence-title">{item.title}</span>
-                <span class="organization">{[item.kind, item.detail].filter(Boolean).join(' · ')}</span>
-              </li>
-            ),
+          groups.map((group) => (
+            <div>
+              <dt>{group.category}</dt>
+              <dd>
+                <ul class="tags">
+                  {group.items.map((item) => <li data-evidence={item.found}>{item.name}</li>)}
+                </ul>
+              </dd>
+            </div>
+          ))
+        }
+        {
+          resume.languages.length > 0 && (
+            <div>
+              <dt>Languages</dt>
+              <dd>
+                <ul class="tags">
+                  {resume.languages.map((language) => (
+                    <li>{[language.name, language.level.toLowerCase()].filter(Boolean).join(': ')}</li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
           )
         }
-      </ul>
+      </dl>
+
+      <div class="evidence" data-tone="dark" hidden>
+        <div aria-live="polite">
+          <p class="evidence-skill"></p>
+          <ul>
+            {
+              evidence.map((item, index) =>
+                used.has(index) && (
+                  <li data-index={index} hidden>
+                    <span class="evidence-title">{item.title}</span>
+                    <span class="muted">{[item.kind, item.detail].filter(Boolean).join(' · ')}</span>
+                  </li>
+                ),
+              )
+            }
+          </ul>
+        </div>
+      </div>
     </div>
   </div>
-</div>
+</section>

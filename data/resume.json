@@ -12,6 +12,10 @@
     "linkedin": "https://www.linkedin.com/in/mfarchana/",
     "github": "https://github.com/mfarchana",
     "photo": "static/aan2-7b380e60e34a0119bfaa98f5f99f1145.png",
+    "heroPhoto": "static/hero-person.png",
+    "heroBackground": "static/hero-room.jpg",
+    "aboutPhoto": "static/aanDU-44820aeaff36bf888dd1ed9874d8ff4c.jpg",
+    "aboutPhotoAlt": "Teaching mobile programming to new students at Doscom University",
     "socials": [
       {
         "label": "LinkedIn",

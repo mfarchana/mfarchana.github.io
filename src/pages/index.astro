@@ -1,28 +1,28 @@
 ---
-import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import About from '../components/About.astro';
 import Certifications from '../components/Certifications.astro';
 import Experience from '../components/Experience.astro';
+import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Organizations from '../components/Organizations.astro';
 import Projects from '../components/Projects.astro';
 import Skills from '../components/Skills.astro';
-import StillRing from '../components/StillRing.astro';
 import { cvPath } from '../lib/cv-file.js';
 import { findImage } from '../lib/images.js';
-import { formatRange, resume } from '../lib/resume.js';
+import { resume } from '../lib/resume.js';
 
-const { profile, summary, highlights, about, skills, experience, education, languages } = resume;
+const { profile, summary, about, skills, experience, education } = resume;
 const cvUrl = `/${cvPath(profile.name)}`;
 const photo = findImage(profile.photo);
-const hasBackground = education.length > 0 || languages.length > 0;
-
 const hasProjects = resume.achievements.length > 0 || Boolean(resume.spotlight.title);
 
 const links = [
   { id: 'about', label: 'About', show: about.length > 0 },
   { id: 'experience', label: 'Experience', show: experience.length > 0 },
-  { id: 'skills', label: 'Skills', show: skills.length > 0 },
   { id: 'projects', label: 'Projects', show: hasProjects },
+  { id: 'skills', label: 'Skills', show: skills.length > 0 },
   { id: 'certifications', label: 'Certifications', show: resume.certifications.length > 0 },
   { id: 'contact', label: 'Contact', show: true },
 ].filter((link) => link.show);
@@ -55,149 +55,31 @@ const schema = {
 ---
 
 <Base title={[profile.name, profile.headline].filter(Boolean).join(': ')} description={summary} schema={schema}>
-  <script is:inline>
-    // Decides before the first paint whether the page is laid out around the 3D scene, so nothing jumps later.
-    // Reduced motion, data saver, very small devices and browsers without WebGL 2 get the still version.
-    if (
-      matchMedia('(prefers-reduced-motion: no-preference)').matches &&
-      'WebGL2RenderingContext' in window &&
-      !navigator.connection?.saveData &&
-      (navigator.deviceMemory ?? 8) > 2
-    ) {
-      document.documentElement.classList.add('world');
-      document.documentElement.dataset.tone = 'dark';
-    }
-  </script>
   <a class="skip-link" href="#main">Skip to content</a>
   <Header name={profile.name} cvUrl={cvUrl} links={links} />
 
   <main id="main">
-    <section id="top" class="hero" data-tone="dark">
-      <div class="wrap hero-copy">
-        <h1>{profile.name.split(' ').map((word) => <Fragment><span class="name-word">{word}</span>{' '}</Fragment>)}</h1>
-        <p class="headline">
-          {profile.headline.split(/\s*\|\s*/).map((part) => <Fragment><span>{part}</span>{' '}</Fragment>)}
-        </p>
-        <div class="actions">
-          <a class="button" href={cvUrl} download>Download CV</a>
-          {profile.email && <a class="button button-outline" href={`mailto:${profile.email}`}>Email me</a>}
-        </div>
-      </div>
-      <StillRing />
-    </section>
-
-    {
-      highlights.length > 0 && (
-        <section class="highlights" data-tone="dark" aria-label="Key numbers">
-          <dl class="wrap">
-            {highlights.map((item) => (
-              <div>
-                <dt>{item.label}</dt>
-                <dd>{item.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )
-    }
-
-    {
-      about.length > 0 && (
-        <section id="about" class="section" data-tone="light">
-          <div class="wrap about">
-            <div class="about-text">
-              <h2>About</h2>
-              {about.map((paragraph) => <p>{paragraph}</p>)}
-            </div>
-            {photo && (
-              <Image
-                src={photo}
-                alt={`Portrait of ${profile.name}`}
-                widths={[320, 480, 608]}
-                sizes="(max-width: 699px) 90vw, 460px"
-                class="portrait"
-              />
-            )}
-          </div>
-        </section>
-      )
-    }
-
+    <Hero resume={resume} cvUrl={cvUrl} />
+    {experience.length > 0 && <Organizations jobs={experience} />}
+    {about.length > 0 && <About resume={resume} />}
     {experience.length > 0 && <Experience jobs={experience} />}
-
-    {
-      (skills.length > 0 || hasBackground) && (
-        <section id="skills" class="section" data-tone="light">
-          <div class="wrap">
-            {skills.length > 0 && <Skills resume={resume} />}
-            {hasBackground && (
-              <div class="background">
-                {education.length > 0 && (
-                  <div>
-                    <h3>Education</h3>
-                    {education.map((school) => (
-                      <div class="school">
-                        <p class="school-degree">{school.degree}</p>
-                        <p class="organization">
-                          {[school.school, school.location, formatRange(school.start, school.end)]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </p>
-                        {school.details.map((detail) => <p>{detail}</p>)}
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {languages.length > 0 && (
-                  <div>
-                    <h3>Languages</h3>
-                    <ul class="plain-list">
-                      {languages.map((language) => (
-                        <li>
-                          {language.name}
-                          {language.level && <span class="organization"> {language.level}</span>}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </section>
-      )
-    }
-
     {hasProjects && <Projects projects={resume.achievements} spotlight={resume.spotlight} />}
+    {skills.length > 0 && <Skills resume={resume} />}
     {resume.certifications.length > 0 && <Certifications certifications={resume.certifications} />}
   </main>
 
-  <footer id="contact" class="contact" data-tone="dark">
-    <div class="wrap">
-      <h2>Contact</h2>
-      {
-        profile.email && (
-          <p>
-            <a class="contact-email" href={`mailto:${profile.email}`}>{profile.email}</a>
-          </p>
-        )
-      }
-      {profile.location && <p>{profile.location}</p>}
-      <ul class="contact-links">
-        {profileLinks.map((link) => <li><a href={link.url} rel="me">{link.label}</a></li>)}
-        <li><a href={cvUrl} download>Download CV</a></li>
-      </ul>
-    </div>
-  </footer>
+  <Footer profile={profile} links={links} profileLinks={profileLinks} cvUrl={cvUrl} />
 </Base>
 
 <script>
   import '../scripts/motion.js';
   import { closeMenuOnUse } from '../scripts/menu.js';
   import { openCertificatesInPlace } from '../scripts/certificates.js';
+  import { connectRail } from '../scripts/rail.js';
   import { connectSkills } from '../scripts/skills.js';
 
   closeMenuOnUse();
+  connectRail();
   connectSkills();
   openCertificatesInPlace();
 </script>

@@ -1,0 +1,16 @@
+---
+// Simple line icons on a 24 x 24 grid. Always decorative: the text next to them says the same.
+const PATHS = {
+  arrow: 'M5 12h14M13 6l6 6-6 6',
+  back: 'M19 12H5M11 6l-6 6 6 6',
+  mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  work: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16',
+  degree: 'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6',
+  certificate: 'M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM8.5 14L7 21l5-2.5L17 21l-1.5-7',
+  project: 'M4 5h16v11H4zM9 20h6M12 16v4M10 8.5L8 10.5l2 2M14 8.5l2 2-2 2',
+  number: 'M5 20V11M12 20V4M19 20v-6',
+};
+const { name } = Astro.props;
+---
+
+<svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={PATHS[name]} /></svg>

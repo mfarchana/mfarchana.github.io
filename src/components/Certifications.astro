@@ -1,7 +1,8 @@
 ---
-import { getImage } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import { findImage } from '../lib/images.js';
 import { formatDate } from '../lib/resume.js';
+import Icon from './Icon.astro';
 
 const { certifications } = Astro.props;
 const rows = await Promise.all(
@@ -11,6 +12,7 @@ const rows = await Promise.all(
     const scan = image && (await getImage({ src: image, width: Math.min(image.width, 1600), format: 'webp' }));
     return {
       ...certification,
+      image,
       link: certification.url || scan?.src,
       // Read by certificates.js to show the scan on top of the page.
       scan: !certification.url && scan && {
@@ -25,20 +27,24 @@ const rows = await Promise.all(
 );
 ---
 
-<section id="certifications" class="section" data-tone="light">
+<section id="certifications" class="section certifications-section">
   <div class="wrap">
-    <h2>Certifications</h2>
+    <h2>Training <em>and certificates</em></h2>
     <ul class="certifications">
       {
         rows.map((row) => (
           <li>
-            <span class="period">{formatDate(row.date)}</span>
-            <span class="certification-name">
-              {row.name}
-              {row.issuer && <span class="organization">{row.issuer}</span>}
+            <span class="certificate-thumb">
+              {row.image ? <Image src={row.image} alt="" widths={[120, 240]} sizes="112px" /> : <Icon name="certificate" />}
+            </span>
+            <span>
+              <span class="certification-name">{row.name}</span>
+              {(row.issuer || row.date) && (
+                <span class="muted">{[row.issuer, formatDate(row.date)].filter(Boolean).join(' · ')}</span>
+              )}
             </span>
             {row.link && (
-              <a href={row.link} aria-label={`View certificate: ${row.name}`} {...row.scan}>View</a>
+              <a class="chip" href={row.link} aria-label={`View certificate: ${row.name}`} {...row.scan}><Icon name="arrow" /></a>
             )}
           </li>
         ))

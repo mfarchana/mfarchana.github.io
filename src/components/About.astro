@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import { findImage } from '../lib/images.js';
+import { formatRange, joinParts } from '../lib/resume.js';
+import Icon from './Icon.astro';
+
+const { resume } = Astro.props;
+const { profile, about, education } = resume;
+const photo = findImage(profile.aboutPhoto) ?? findImage(profile.photo);
+const photoAlt = findImage(profile.aboutPhoto) ? profile.aboutPhotoAlt : `Portrait of ${profile.name}`;
+---
+
+<section id="about" class="section">
+  <div class="wrap about">
+    <div class="about-text">
+      <h2>A bit <em>about me</em></h2>
+      {about.map((paragraph) => <p>{paragraph}</p>)}
+      <a class="button" href="#contact">Get in touch <span class="chip"><Icon name="arrow" /></span></a>
+    </div>
+    <div class="about-visual">
+      {photo && <Image src={photo} alt={photoAlt ?? ''} widths={[400, 720]} sizes="(max-width: 859px) 90vw, 480px" class="about-photo" />}
+      {education.length > 0 && (
+        <div class="about-card">
+          <Icon name="degree" />
+          <h3>Education</h3>
+          {education.map((school) => (
+            <div class="school">
+              <p class="school-degree">{school.degree}</p>
+              <p class="muted">{joinParts(school.school, school.location)}</p>
+              <p class="muted">{formatRange(school.start, school.end)}</p>
+              {school.details.map((detail) => <p>{detail}</p>)}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+</section>

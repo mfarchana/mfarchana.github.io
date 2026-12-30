@@ -2,61 +2,67 @@
 import { Image } from 'astro:assets';
 import { findImage } from '../lib/images.js';
 import { formatDate } from '../lib/resume.js';
+import Icon from './Icon.astro';
 
 const { projects, spotlight } = Astro.props;
 const screenshot = findImage(spotlight.image);
 ---
 
-<section id="projects" class="section" data-tone="light">
-  <div class="wrap">
-    <h2>Projects and awards</h2>
-    <ul class="projects">
-      {
-        projects.map((project) => {
-          const image = findImage(project.image);
-          return (
-            <li class="project">
-              {image && (
-                <Image src={image} alt="" widths={[320, 640]} sizes="(max-width: 640px) 90vw, 320px" />
-              )}
-              <h3>{project.title}</h3>
-              <p class="organization">
-                {[project.organization, formatDate(project.date)].filter(Boolean).join(' · ')}
-              </p>
-              {project.description && <p>{project.description}</p>}
-            </li>
-          );
-        })
-      }
-    </ul>
-
-    {
-      spotlight.title && (
-        <article class="feature">
-          {screenshot && (
-            <Image
-              src={screenshot}
-              alt={spotlight.imageAlt || `Screenshot of ${spotlight.title}`}
-              widths={[480, 800, 1200]}
-              sizes="(max-width: 859px) 90vw, 560px"
-            />
-          )}
-          <div>
-            <h3>{spotlight.title}</h3>
-            {spotlight.description && <p>{spotlight.description}</p>}
-            {spotlight.points.length > 0 && (
-              <dl>
-                {spotlight.points.map((point) => (
-                  <div>
-                    <dt>{point.title}</dt>
-                    <dd>{point.text}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </div>
-        </article>
-      )
-    }
+<section id="projects" class="section projects-section">
+  <div class="wrap rail-head">
+    <h2>Projects <em>and awards</em></h2>
+    {/* Switched on by rail.js. Without it the cards still scroll sideways. */}
+    <div class="rail-buttons" hidden>
+      <button type="button" class="round" data-step="-1" aria-label="Previous projects"><Icon name="back" /></button>
+      <button type="button" class="round" data-step="1" aria-label="More projects"><Icon name="arrow" /></button>
+    </div>
   </div>
+  {projects.length > 0 && (
+    <ul class="rail" tabindex="0" aria-label="Projects and awards">
+      {projects.map((project) => {
+        const image = findImage(project.image);
+        return (
+          <li class="project">
+            {project.date && <p class="date-pill">{formatDate(project.date)}</p>}
+            <h3>{project.title}</h3>
+            {project.organization && <p class="muted">{project.organization}</p>}
+            {project.description && <p>{project.description}</p>}
+            {image && <Image src={image} alt="" widths={[320, 640]} sizes="320px" />}
+          </li>
+        );
+      })}
+    </ul>
+  )}
 </section>
+
+{
+  spotlight.title && (
+    <section class="feature" aria-labelledby="feature-title">
+      <div class="wrap">
+        <div class="feature-head">
+          <h2 id="feature-title">{spotlight.title}</h2>
+          {spotlight.description && <p>{spotlight.description}</p>}
+        </div>
+        {screenshot && (
+          <Image
+            src={screenshot}
+            alt={spotlight.imageAlt || `Screenshot of ${spotlight.title}`}
+            widths={[480, 800, 1200, 1707]}
+            sizes="(max-width: 1020px) 90vw, 920px"
+            class="feature-image"
+          />
+        )}
+        {spotlight.points.length > 0 && (
+          <dl>
+            {spotlight.points.map((point) => (
+              <div>
+                <dt>{point.title}</dt>
+                <dd>{point.text}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+    </section>
+  )
+}

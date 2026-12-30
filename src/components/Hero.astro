@@ -1,0 +1,59 @@
+---
+import { Image } from 'astro:assets';
+import { findImage } from '../lib/images.js';
+import Icon from './Icon.astro';
+
+const { resume, cvUrl } = Astro.props;
+const { profile, highlights, certifications, achievements, spotlight } = resume;
+const person = findImage(profile.heroPhoto);
+const room = findImage(profile.heroBackground);
+
+const iconFor = (label) => (/experience|work/i.test(label) ? 'work' : /graduat|degree|gpa/i.test(label) ? 'degree' : 'number');
+// The last two are counted from the lists further down the page, so they are always right.
+const projectCount = achievements.length + (spotlight.title ? 1 : 0);
+const stats = [
+  ...highlights.map((item) => ({ ...item, icon: iconFor(item.label) })),
+  { value: certifications.length, label: 'certificates and trainings', icon: 'certificate' },
+  { value: projectCount, label: 'projects and awards', icon: 'project' },
+].filter((item) => item.value);
+---
+
+<section id="top" class="hero" data-tone="dark">
+  {room && <Image src={room} alt="" class="hero-room" widths={[640, 1100, 1600]} sizes="100vw" loading="eager" />}
+  {person && (
+    <div class="hero-person">
+      <Image
+        src={person}
+        alt={`Portrait of ${profile.name}`}
+        widths={[360, 520, 699]}
+        sizes="(max-width: 860px) 75vw, 560px"
+        quality={86}
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+  )}
+  <div class="wrap hero-inner">
+    <div class="hero-copy">
+      <h1>{profile.name}</h1>
+      <div class="hero-row">
+        <div class="actions">
+          <a class="button button-glass" href={cvUrl} download>Download CV <span class="chip"><Icon name="arrow" /></span></a>
+          {profile.email && <a class="button button-outline" href={`mailto:${profile.email}`}>Email me</a>}
+        </div>
+        <p class="headline">
+          {profile.headline.split(/\s*\|\s*/).map((part) => <Fragment><span>{part}</span>{' '}</Fragment>)}
+        </p>
+      </div>
+    </div>
+    <dl class="stats" aria-label="Key numbers">
+      {stats.map((item) => (
+        <div>
+          <Icon name={item.icon} />
+          <dt>{item.label}</dt>
+          <dd>{item.value}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>

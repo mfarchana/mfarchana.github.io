@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import { findImage } from '../lib/images.js';
+import { logoOf } from '../lib/logos.js';
+import { formatRange, joinParts } from '../lib/resume.js';
+import Icon from './Icon.astro';
+
+const { job, level = 'h3', open = false } = Astro.props;
+const Title = level;
+// The organization is named in the row above, so its logo is decorative.
+const logo = logoOf(job);
+const picture = logo ? null : findImage(job.image);
+const texts = [job.summary, ...job.bullets].filter(Boolean);
+---
+
+<details class="job" open={open}>
+  <summary>
+    <span class="period">{formatRange(job.start, job.end, job.current)}</span>
+    <span class="job-title">
+      <Title>{job.role}</Title>
+      <span class="muted">{joinParts(job.company, job.type, job.location)}</span>
+    </span>
+    {logo && <Image {...logo} />}
+    <span class="chip"><Icon name="arrow" /></span>
+  </summary>
+  <div class="job-panel" data-tone="dark">
+    <ul class="bullets">{texts.map((text) => <li>{text}</li>)}</ul>
+    {(logo || picture || job.tech.length > 0) && (
+      <div class="job-side">
+        {logo && <Image {...logo} />}
+        {picture && <Image src={picture} alt="" widths={[320, 640]} sizes="(max-width: 859px) 84vw, 340px" class="job-picture" />}
+        {job.tech.length > 0 && (
+          <ul class="tags" aria-label="Technologies">{job.tech.map((item) => <li>{item}</li>)}</ul>
+        )}
+      </div>
+    )}
+  </div>
+</details>
