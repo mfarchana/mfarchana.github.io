@@ -1,7 +1,8 @@
 ---
+import { groupByCompany } from '../lib/resume.js';
 import Job from './Job.astro';
 
-const { jobs } = Astro.props;
+const jobs = groupByCompany(Astro.props.jobs);
 const featured = jobs.filter((job) => job.featured);
 const earlier = jobs.filter((job) => !job.featured);
 ---

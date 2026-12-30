@@ -337,6 +337,28 @@ input[type="checkbox"] {
   border-radius: var(--radius);
 }
 
+/* Roles at one company, which the website shows as one job. */
+.item-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.item-group > h2,
+.item-group > p {
+  margin: 0;
+  font-size: inherit;
+}
+
+.item-group > p {
+  margin-top: -6px;
+  font-size: 13.5px;
+}
+
 .item > summary {
   display: flex;
   flex-wrap: wrap;

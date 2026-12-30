@@ -47,6 +47,28 @@ export function formatRange(start, end, current = false) {
   return `${from} – ${to}`;
 }
 
+/**
+ * Turns roles in a row at the same company into one entry with the whole period, so a promotion reads as one job.
+ * The list is newest first: the entry takes its title from the latest role and keeps every role in `roles`.
+ */
+export function groupByCompany(jobs) {
+  const groups = [];
+  for (const job of jobs) {
+    const last = groups.at(-1);
+    if (last && job.company?.trim() && last[0].company?.trim() === job.company.trim()) last.push(job);
+    else groups.push([job]);
+  }
+  return groups.map((roles) => ({
+    ...roles[0],
+    roles,
+    start: roles.at(-1).start,
+    featured: roles.some((role) => role.featured),
+    tech: [...new Set(roles.flatMap((role) => list(role.tech)))],
+    pictures: [...new Set(roles.flatMap((role) => [role.image, ...list(role.moreImages)]).filter(Boolean))],
+    imageCaption: roles.find((role) => role.imageCaption)?.imageCaption,
+  }));
+}
+
 export function joinParts(...parts) {
   return parts.filter(Boolean).join(', ');
 }

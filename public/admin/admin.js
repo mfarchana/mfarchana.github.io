@@ -84,7 +84,11 @@
       addAtTop: true,
       fields: [
         { key: 'role', label: 'Job title' },
-        { key: 'company', label: 'Company' },
+        {
+          key: 'company',
+          label: 'Company',
+          hint: 'Roles next to each other with the same company name are shown as one job on the website.',
+        },
         { key: 'type', label: 'Employment type', hint: 'For example Full-time, Contract, Internship or Freelance.' },
         { key: 'location', label: 'Location' },
         { key: 'url', label: 'Company website', inputType: 'url', hint: 'Optional. Adds a link to the CV.' },
@@ -115,6 +119,19 @@
         { key: 'moreImages', label: 'More image paths', type: 'lines', wide: true, hint: `${WEBSITE_ONLY} Optional. One path per line, shown next to the first image.` },
         { key: 'imageCaption', label: 'Text below the image', wide: true, hint: `${WEBSITE_ONLY} Optional.` },
       ],
+      // The website groups roles the same way, in src/lib/resume.js.
+      group: (item) => (item.asProject ? '' : item.company.trim()),
+      promote(item) {
+        const next = { ...item, role: '', summary: '', bullets: [], tech: [], image: '', moreImages: [], imageCaption: '' };
+        const month = today().slice(0, 7);
+        next.start = item.current ? month : item.end;
+        next.end = '';
+        if (item.current) {
+          item.current = false;
+          item.end = month;
+        }
+        return next;
+      },
       title: (item) => item.role,
       sub: (item) => [item.company, formatRange(item.start, item.end, item.current)].filter(Boolean).join(' · '),
     },
@@ -189,7 +206,7 @@
   const LIST_LEADS = {
     skills: 'Group your skills. Each group becomes one line of the Core Skills section.',
     experience:
-      'Newest first. Untick “Include in ATS CV” to keep an entry on the website but leave it off the CV.',
+      'Newest first. After a promotion, open your latest role and choose “Add promotion”: the website shows both roles as one job, the CV lists them separately. Untick “Include in ATS CV” to keep an entry on the website but leave it off the CV.',
     education: 'Degrees and formal education.',
     certifications: 'Add the issuer and year so recruiters can verify each one.',
     achievements: 'Side projects, competitions and awards.',
@@ -480,9 +497,31 @@
       changed(true);
     };
 
+    const group = schema.group?.(item);
+    const isLatest = group && (index === 0 || schema.group(items[index - 1]) !== group);
+    const promoteButton =
+      isLatest &&
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'btn btn-small',
+          onclick: () => {
+            const next = schema.promote(item);
+            items.splice(index, 0, next);
+            openItems.delete(item);
+            openItems.add(next);
+            state.focusItem = next;
+            changed(true);
+          },
+        },
+        'Add promotion',
+      );
+
     const actions = h(
       'div',
       { class: 'actions actions-end' },
+      promoteButton,
       h('button', { type: 'button', class: 'btn btn-small', disabled: index === 0, onclick: () => move(-1) }, 'Move up'),
       h(
         'button',
@@ -534,7 +573,29 @@
     if (items.length === 0) {
       list.append(h('p', { class: 'empty' }, `Nothing here yet. Add your first ${schema.noun}.`));
     }
-    items.forEach((_, index) => list.append(renderListItem(items, index, schema)));
+    let index = 0;
+    while (index < items.length) {
+      const name = schema.group?.(items[index]);
+      let end = index + 1;
+      while (name && end < items.length && schema.group(items[end]) === name) end += 1;
+      const rows = items.slice(index, end).map((_, offset) => renderListItem(items, index + offset, schema));
+      if (rows.length > 1) {
+        const latest = items[index];
+        const period = formatRange(items[end - 1].start, latest.end, latest.current);
+        list.append(
+          h(
+            'section',
+            { class: 'item-group', 'aria-label': name },
+            h('h2', { class: 'item-title' }, name),
+            h('p', { class: 'item-sub' }, [period, `${rows.length} roles, one job on the website`].filter(Boolean).join(' · ')),
+            ...rows,
+          ),
+        );
+      } else {
+        list.append(...rows);
+      }
+      index = end;
+    }
 
     return [h('div', { class: 'actions' }, addButton), list];
   }

@@ -924,6 +924,45 @@ a {
   content: '';
 }
 
+/* Several roles at one company: the latest first, joined by a line. */
+.roles > li {
+  position: relative;
+  padding-left: 28px;
+}
+
+.roles > li + li {
+  margin-top: 32px;
+}
+
+.roles > li::before {
+  position: absolute;
+  top: 0.45em;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--rose);
+  border-radius: 50%;
+  content: '';
+}
+
+.roles > li:first-child::before {
+  background: var(--rose);
+}
+
+.roles > li:not(:last-child)::after {
+  position: absolute;
+  top: calc(0.45em + 19px);
+  bottom: calc(-32px + -0.45em + 8px);
+  left: 5px;
+  width: 1px;
+  background: var(--line);
+  content: '';
+}
+
+.roles .bullets {
+  margin-top: 14px;
+}
+
 .job-side {
   display: grid;
   gap: 18px;

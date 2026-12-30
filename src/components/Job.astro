@@ -9,9 +9,11 @@ const { job, level = 'h3', open = false } = Astro.props;
 const Title = level;
 // The organization is named in the row above, so its logo is decorative.
 const logo = logoOf(job);
-const pictures = [job.image, ...(job.moreImages ?? [])].map(findImage).filter(Boolean);
+const pictures = job.pictures.map(findImage).filter(Boolean);
 const panelLogo = pictures.length === 0 && logo;
-const texts = [job.summary, ...job.bullets].filter(Boolean);
+const textsOf = (role) => [role.summary, ...role.bullets].filter(Boolean);
+const RoleTitle = `h${Number(level.slice(1)) + 1}`;
+const previous = job.roles[1];
 ---
 
 <details class:list={['job', { 'has-panel-logo': panelLogo }]} open={open}>
@@ -20,12 +22,25 @@ const texts = [job.summary, ...job.bullets].filter(Boolean);
     <span class="job-title">
       <Title>{job.role}</Title>
       <span class="muted">{joinParts(job.company, job.type, job.location)}</span>
+      {previous && <span class="muted">Promoted from {previous.role}</span>}
     </span>
     {logo && <Image {...logo} />}
     <span class="chip"><Icon name="arrow" /></span>
   </summary>
   <div class="job-panel" data-tone="dark">
-    <ul class="bullets">{texts.map((text) => <li>{text}</li>)}</ul>
+    {previous ? (
+      <ol class="roles">
+        {job.roles.map((role) => (
+          <li>
+            <RoleTitle>{role.role}</RoleTitle>
+            <p class="muted">{formatRange(role.start, role.end, role.current)}</p>
+            <ul class="bullets">{textsOf(role).map((text) => <li>{text}</li>)}</ul>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <ul class="bullets">{textsOf(job).map((text) => <li>{text}</li>)}</ul>
+    )}
     {(panelLogo || pictures.length > 0 || job.tech.length > 0) && (
       <div class="job-side">
         {panelLogo && <Image {...panelLogo} />}
