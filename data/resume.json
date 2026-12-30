@@ -266,9 +266,9 @@
       "degree": "Bachelor's Degree in Informatics Engineering",
       "school": "Dian Nuswantoro University",
       "location": "",
+      "cv": true,
       "start": "",
       "end": "2021",
-      "cv": true,
       "details": [
         "Graduated cum laude with a GPA of 3.87."
       ]
@@ -279,81 +279,81 @@
       "name": "Internship Certificate",
       "issuer": "PT Pertamina Lubricants",
       "date": "2022-11",
+      "cv": false,
       "url": "",
-      "image": "static/pertaminaLubricant-c135219db69f5a713a91478255185f36.jpg",
-      "cv": false
+      "image": "static/pertaminaLubricant-c135219db69f5a713a91478255185f36.jpg"
     },
     {
       "name": "IoT Fundamentals: Big Data & Analytics",
       "issuer": "",
       "date": "2021",
+      "cv": true,
       "url": "",
-      "image": "static/bigdata-11208a2739492f53ef67b73d2ceab765.jpg",
-      "cv": true
+      "image": "static/bigdata-11208a2739492f53ef67b73d2ceab765.jpg"
     },
     {
       "name": "PCAP: Programming Essentials in Python",
       "issuer": "",
       "date": "2021",
+      "cv": true,
       "url": "",
-      "image": "static/Python-d7788bc680312a245a1ad975000b21d9.jpg",
-      "cv": true
+      "image": "static/Python-d7788bc680312a245a1ad975000b21d9.jpg"
     },
     {
       "name": "Build a Firebase Android Application",
       "issuer": "Coursera",
       "date": "2020",
+      "cv": true,
       "url": "",
-      "image": "static/CourseraApp-8377930760a60876f95e1640a43b89fb.jpg",
-      "cv": true
+      "image": "static/CourseraApp-8377930760a60876f95e1640a43b89fb.jpg"
     },
     {
       "name": "Build a Firebase Web Application",
       "issuer": "Coursera",
       "date": "2020",
+      "cv": true,
       "url": "",
-      "image": "static/CourseraWeb-a4a030a584c515776857c4e0b1550d23.jpg",
-      "cv": true
+      "image": "static/CourseraWeb-a4a030a584c515776857c4e0b1550d23.jpg"
     },
     {
       "name": "Creating an Interactive Story with Flutter",
       "issuer": "Coursera",
       "date": "2020",
+      "cv": true,
       "url": "",
-      "image": "static/CourseraFlutter-c3ebf67533ef1355ca93d35a497e0cdd.jpg",
-      "cv": true
+      "image": "static/CourseraFlutter-c3ebf67533ef1355ca93d35a497e0cdd.jpg"
     },
     {
       "name": "ADSION: Android Developer Sharing and Action (Android Jetpack)",
       "issuer": "",
       "date": "2019",
+      "cv": false,
       "url": "",
-      "image": "static/adsion-5332d8ea868ad865a453e2381fbe65c9.jpg",
-      "cv": false
+      "image": "static/adsion-5332d8ea868ad865a453e2381fbe65c9.jpg"
     },
     {
       "name": "Kotlin Android Developer Expert",
       "issuer": "",
       "date": "2018",
+      "cv": true,
       "url": "",
-      "image": "static/Kotlin-dbcafc8ecbff38f384b916e7081817fc.jpg",
-      "cv": true
+      "image": "static/Kotlin-dbcafc8ecbff38f384b916e7081817fc.jpg"
     },
     {
       "name": "ChatBot LINE Bot Designer",
       "issuer": "",
       "date": "2018",
+      "cv": false,
       "url": "",
-      "image": "static/LineChatBOt-49b270fdb6a9b6ffc8c2f0ea46dabcaa.jpg",
-      "cv": false
+      "image": "static/LineChatBOt-49b270fdb6a9b6ffc8c2f0ea46dabcaa.jpg"
     },
     {
       "name": "Indonesia Android Kejar 3.0",
       "issuer": "",
       "date": "2017",
+      "cv": false,
       "url": "",
-      "image": "static/IAK-a9138265ac66bbea5419928abc04289c.png",
-      "cv": false
+      "image": "static/IAK-a9138265ac66bbea5419928abc04289c.png"
     }
   ],
   "achievements": [
@@ -361,41 +361,41 @@
       "title": "AyoDolan mobile app",
       "organization": "",
       "date": "2021",
+      "cv": true,
       "description": "Developed a smartphone app that lets users scan for tourist attractions using just their phone.",
-      "image": "static/ayodolan-bb6b1fdfad0c4b2d58c1064ec0ee1c1d.png",
-      "cv": true
+      "image": "static/ayodolan-bb6b1fdfad0c4b2d58c1064ec0ee1c1d.png"
     },
     {
       "title": "Top 10 Finalist, Fintech Hackathon",
       "organization": "Ministry of Research, Technology and Higher Education Indonesia",
       "date": "2019-04",
+      "cv": true,
       "description": "Built a personal finance monitoring mobile app and demonstrated it to the jury in Bandung.",
-      "image": "static/hackaton-4fe53cb8f7e7d2d7abb5b5851563eb8c.jpeg",
-      "cv": true
+      "image": "static/hackaton-4fe53cb8f7e7d2d7abb5b5851563eb8c.jpeg"
     },
     {
       "title": "ParkirScanner, Creanovation Expo Competition",
       "organization": "Dian Nuswantoro University",
       "date": "2017",
+      "cv": false,
       "description": "Designed the UI/UX and developed a mobile app that scans a barcode and retrieves the original data from an API.",
-      "image": "static/parkirscan-1eab691642eee9ab760f45337c921846.jpg",
-      "cv": false
+      "image": "static/parkirscan-1eab691642eee9ab760f45337c921846.jpg"
     },
     {
       "title": "3rd Place, IT Network/System Administrator, Lomba Kompetensi Siswa",
       "organization": "Central Java Province",
       "date": "2016",
+      "cv": true,
       "description": "Represented SMK Negeri 1 Cilacap at the provincial competition after winning 1st place at the Cilacap Regency level.",
-      "image": "static/Prov-d11550f4b8c9a4c715230b3243c1272d.jpg",
-      "cv": true
+      "image": "static/Prov-d11550f4b8c9a4c715230b3243c1272d.jpg"
     },
     {
       "title": "2nd Place, Web Design (school level)",
       "organization": "SMK Negeri 1 Cilacap",
       "date": "2014",
+      "cv": false,
       "description": "",
-      "image": "static/Web-430449e422c1b44e32462ba6b61035a2.jpg",
-      "cv": false
+      "image": "static/Web-430449e422c1b44e32462ba6b61035a2.jpg"
     }
   ],
   "languages": [
