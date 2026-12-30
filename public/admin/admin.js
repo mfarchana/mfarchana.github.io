@@ -56,7 +56,7 @@
     highlights: {
       noun: 'key number',
       fields: [
-        { key: 'value', label: 'Number', hint: 'For example 4+ years or USD 98,233.' },
+        { key: 'value', label: 'Number', hint: 'For example 4+ years or 1,250 users.' },
         { key: 'label', label: 'What it measures' },
       ],
       title: (item) => item.value,

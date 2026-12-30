@@ -48,7 +48,7 @@ function revealGroups() {
   }
 }
 
-/** Counts the first number in each figure up from zero, keeping its text and format ("USD 98,233"). */
+/** Counts the first number in each figure up from zero, keeping its text and format ("1,250 users"). */
 function countUp() {
   for (const element of gsap.utils.toArray('.highlights dd').filter(isBelowScreen)) {
     const text = element.textContent.trim();

@@ -27,15 +27,11 @@
       }
     ]
   },
-  "summary": "IT professional with 4+ years of experience in software development and digital transformation, now in the Multi Level Entry (MLE) Officer Development Program at Otoritas Jasa Keuangan (OJK), Indonesia's Financial Services Authority, as an IT Programmer. Previously spent more than 3 years at Deloitte (Tax & Legal), progressing from Associate to Senior Associate. Specialized in .NET, Angular, SQL, Microsoft Azure, and Robotic Process Automation (RPA), with work contributing to USD 98,233 in total cost savings.",
+  "summary": "IT professional with 4+ years of experience in software development and digital transformation, now in the Multi Level Entry (MLE) Officer Development Program at Otoritas Jasa Keuangan (OJK), Indonesia's Financial Services Authority, as an IT Programmer. Previously spent more than 3 years at Deloitte (Tax & Legal), progressing from Associate to Senior Associate. Specialized in .NET, Angular, SQL, Microsoft Azure, and Robotic Process Automation (RPA).",
   "highlights": [
     {
       "value": "4+ years",
       "label": "of professional experience"
-    },
-    {
-      "value": "USD 98,233",
-      "label": "saved through automation and optimization at Deloitte"
     },
     {
       "value": "3.87 GPA",
@@ -179,7 +175,7 @@
       "bullets": [
         "Modernized iLog, an enterprise platform for Tax and Legal operations handling compliance-critical workflows and high-volume transactional data, by upgrading its backend to .NET 8.",
         "Built an integration layer that standardizes XML and REST API communication, and enhanced the GlobalAdvantage integration to synchronize tax and legal data across Deloitte's global platforms.",
-        "Delivered automation and optimization initiatives that generated USD 98,233 in total cost savings while improving productivity and accuracy.",
+        "Delivered automation and optimization initiatives that improved productivity and accuracy.",
         "Implemented RPA solutions integrated with traditional development across tax automation, data transformation, and system integration projects, reducing manual effort.",
         "Improved system performance and scalability, and reduced integration failures and manual reconciliation."
       ],
