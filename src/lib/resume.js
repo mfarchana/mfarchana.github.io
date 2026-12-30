@@ -13,6 +13,7 @@ const toProject = (job) => ({
   end: job.end,
   description: [job.summary, ...list(job.bullets)].filter(Boolean).join(' '),
   image: job.image,
+  tech: list(job.tech),
 });
 
 const newestFirst = (a, b) => (b.date ?? '').localeCompare(a.date ?? '');

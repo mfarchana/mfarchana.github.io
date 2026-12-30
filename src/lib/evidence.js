@@ -27,7 +27,7 @@ export function collectEvidence({ experience, achievements, certifications }) {
       kind: 'Project',
       title: project.title,
       detail: joinParts(project.organization, formatRange(project.date, project.end)),
-      text: plain(project.title, project.description),
+      text: plain(project.title, project.description, project.tech ?? []),
     })),
     ...certifications.map((certification) => ({
       kind: 'Certificate',

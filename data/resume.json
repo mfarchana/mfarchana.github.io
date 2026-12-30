@@ -91,6 +91,9 @@
         "AI",
         "Robotic Process Automation (RPA)",
         "UiPath",
+        "Power Automate",
+        "Azure Logic Apps",
+        "ActiveMQ",
         "CoreTax integration",
         "GlobalAdvantage integration",
         "IoT"
@@ -175,7 +178,10 @@
         "Blazor",
         "SQL",
         "Microsoft Azure",
-        "RPA"
+        "RPA",
+        "UiPath",
+        "ASP.NET Web API",
+        "ActiveMQ"
       ],
       "logo": "static/logo-deloitte.png",
       "image": "",
@@ -207,7 +213,14 @@
         "C#",
         "Angular",
         "TypeScript",
-        "REST APIs"
+        "REST APIs",
+        "Blazor",
+        "ASP.NET Web API",
+        "SQL Server",
+        "Microsoft Azure",
+        "Azure Logic Apps",
+        "Power Automate",
+        "RPA"
       ],
       "logo": "static/logo-deloitte.png",
       "image": "",
@@ -242,7 +255,11 @@
         "Express.js",
         "Prisma ORM",
         "MySQL",
-        "IoT"
+        "IoT",
+        "Next.js",
+        "Sequelize",
+        "WebSocket",
+        "Node-RED"
       ],
       "logo": "static/logo-pertamina-lubricants.png",
       "image": "static/sid-ce2bc7b2942ccd3296961ca7c6f63b54.png",
@@ -266,7 +283,11 @@
       "bullets": [
         "Completed intensive hands-on training in big data analysis, Python programming, statistical analysis, and machine learning techniques."
       ],
-      "tech": [],
+      "tech": [
+        "Python",
+        "Big Data",
+        "Jupyter"
+      ],
       "logo": "static/logo-digitalent.png",
       "image": "",
       "imageCaption": "",
@@ -278,7 +299,7 @@
       "type": "Freelance",
       "location": "",
       "start": "2021-02",
-      "end": "2021-04",
+      "end": "2022-09",
       "current": false,
       "cv": true,
       "featured": false,
@@ -289,7 +310,11 @@
         "Built telemedicine mobile apps that let patients and doctors communicate.",
         "Secured real-time communication with modern encryption."
       ],
-      "tech": [],
+      "tech": [
+        "Android",
+        "Firebase (Cloud Firestore)",
+        "Cryptography"
+      ],
       "logo": "",
       "image": "static/mtelemedis-136e78465cc80968e40d4bc3e7f42232.png",
       "imageCaption": "",
@@ -311,7 +336,10 @@
       "bullets": [
         "Developed an authorized mobile application that simplifies data management for retired customers by verifying which retirees are active."
       ],
-      "tech": [],
+      "tech": [
+        "Android",
+        "Firebase (Cloud Firestore)"
+      ],
       "logo": "static/logo-taspen.png",
       "image": "static/taspen-c4162a2427b0b1d7be598dc88a8a85bf.jpg",
       "imageCaption": "",
@@ -333,10 +361,13 @@
       "bullets": [
         "Built a mobile application that internal employees use to submit complaints about work facilities in each division."
       ],
-      "tech": [],
+      "tech": [
+        "Android",
+        "Firebase (Cloud Firestore)"
+      ],
       "logo": "static/logo-bpbd-semarang.png",
-      "image": "",
-      "imageCaption": "",
+      "image": "static/bpbd-app.jpg",
+      "imageCaption": "The complaint app built for BPBD Semarang",
       "moreImages": []
     },
     {
@@ -356,7 +387,10 @@
         "Assisted lecturers in delivering training sessions.",
         "Guided students through hands-on practice of programming languages."
       ],
-      "tech": [],
+      "tech": [
+        "Python",
+        "C"
+      ],
       "logo": "static/logo-udinus.png",
       "image": "static/labdas-a09cf73041c7a055906c04684c8ff48a.jpeg",
       "imageCaption": "",
@@ -379,9 +413,12 @@
         "Built a business application that connects clients with interior designers.",
         "Developed a chat module for real-time communication."
       ],
-      "tech": [],
+      "tech": [
+        "Android",
+        "Firebase (Cloud Firestore)"
+      ],
       "logo": "",
-      "image": "",
+      "image": "static/easynterior.jpg",
       "imageCaption": "",
       "moreImages": []
     },
@@ -399,7 +436,8 @@
       "asProject": false,
       "summary": "",
       "bullets": [
-        "Trained new students in mobile programming, especially Android."
+        "Trained new students in mobile programming, especially Android.",
+        "Member of Dinus Open Source Community (Doscom) from August 2018 to April 2019."
       ],
       "tech": [],
       "logo": "static/logo-udinus.png",
@@ -448,6 +486,38 @@
   ],
   "certifications": [
     {
+      "name": "Prompt Engineering: How to Talk to the AIs",
+      "issuer": "LinkedIn Learning",
+      "date": "2025-04",
+      "cv": false,
+      "url": "https://www.linkedin.com/learning/certificates/d8ac48105bd3ffb1b4014fac9b1b1d3d0f20fc8efbb1a594a8f7ba171ff75ca0/",
+      "image": ""
+    },
+    {
+      "name": "Microsoft Azure Fundamentals (AZ-900)",
+      "issuer": "Microsoft",
+      "date": "2023-02",
+      "cv": false,
+      "url": "",
+      "image": ""
+    },
+    {
+      "name": "Learning Angular",
+      "issuer": "LinkedIn Learning",
+      "date": "2023-02",
+      "cv": false,
+      "url": "",
+      "image": ""
+    },
+    {
+      "name": "Angular: Ecosystems",
+      "issuer": "LinkedIn Learning",
+      "date": "2022-12",
+      "cv": false,
+      "url": "",
+      "image": ""
+    },
+    {
       "name": "Internship Certificate",
       "issuer": "PT Pertamina Lubricants",
       "date": "2022-11",
@@ -457,16 +527,16 @@
     },
     {
       "name": "IoT Fundamentals: Big Data & Analytics",
-      "issuer": "",
-      "date": "2021",
+      "issuer": "Cisco",
+      "date": "2021-09",
       "cv": false,
       "url": "",
       "image": "static/bigdata-11208a2739492f53ef67b73d2ceab765.jpg"
     },
     {
       "name": "PCAP: Programming Essentials in Python",
-      "issuer": "",
-      "date": "2021",
+      "issuer": "Cisco",
+      "date": "2021-09",
       "cv": false,
       "url": "",
       "image": "static/Python-d7788bc680312a245a1ad975000b21d9.jpg"
@@ -474,15 +544,15 @@
     {
       "name": "Build a Firebase Android Application",
       "issuer": "Coursera",
-      "date": "2020",
+      "date": "2020-09",
       "cv": false,
       "url": "",
       "image": "static/CourseraApp-8377930760a60876f95e1640a43b89fb.jpg"
     },
     {
-      "name": "Build a Firebase Web Application",
+      "name": "Build a Google Firebase Web Application",
       "issuer": "Coursera",
-      "date": "2020",
+      "date": "2020-09",
       "cv": false,
       "url": "",
       "image": "static/CourseraWeb-a4a030a584c515776857c4e0b1550d23.jpg"
@@ -490,7 +560,7 @@
     {
       "name": "Creating an Interactive Story with Flutter",
       "issuer": "Coursera",
-      "date": "2020",
+      "date": "2020-09",
       "cv": false,
       "url": "",
       "image": "static/CourseraFlutter-c3ebf67533ef1355ca93d35a497e0cdd.jpg"
@@ -502,6 +572,14 @@
       "cv": false,
       "url": "",
       "image": "static/adsion-5332d8ea868ad865a453e2381fbe65c9.jpg"
+    },
+    {
+      "name": "Google Developer Kejar",
+      "issuer": "Dicoding Indonesia",
+      "date": "2018-10",
+      "cv": false,
+      "url": "",
+      "image": ""
     },
     {
       "name": "Kotlin Android Developer Expert",
@@ -526,25 +604,25 @@
       "cv": false,
       "url": "",
       "image": "static/IAK-a9138265ac66bbea5419928abc04289c.png"
-    },
-    {
-      "name": "Angular: Ecosystems",
-      "issuer": "",
-      "date": "",
-      "cv": false,
-      "url": "",
-      "image": ""
-    },
-    {
-      "name": "Learning Angular",
-      "issuer": "",
-      "date": "",
-      "cv": false,
-      "url": "",
-      "image": ""
     }
   ],
   "achievements": [
+    {
+      "title": "Speaker, Deloitte SEA Innovation Festival 2023",
+      "organization": "Deloitte, Jakarta",
+      "date": "2023-12",
+      "cv": false,
+      "description": "Presented a digital tax solution built by our team with a colleague at a hybrid event in the Jakarta office, joined by Deloitte colleagues across Southeast Asia.",
+      "image": "static/innovation-festival-2023.jpg"
+    },
+    {
+      "title": "Presenter, Tax & Legal Digital Transformation Conference 2023",
+      "organization": "Deloitte, Singapore",
+      "date": "2023-11",
+      "cv": false,
+      "description": "Shared our local assets and technology stack with Deloitte teams from across Southeast Asia at a two-day conference.",
+      "image": "static/singapore-2023.jpg"
+    },
     {
       "title": "AyoDolan mobile app",
       "organization": "",
@@ -558,15 +636,15 @@
       "organization": "Ministry of Research, Technology and Higher Education Indonesia",
       "date": "2019-04",
       "cv": true,
-      "description": "Built a personal finance monitoring mobile app and demonstrated it to the jury in Bandung.",
+      "description": "Built FIMON (Financial Monitor), a personal finance monitoring mobile app, with Kotlin and Laravel and demonstrated it to the jury in Bandung.",
       "image": "static/hackaton-4fe53cb8f7e7d2d7abb5b5851563eb8c.jpeg"
     },
     {
-      "title": "ParkirScanner, Creanovation Expo Competition",
+      "title": "1st Place, Creanovation Expo Competition: ParkirScanner",
       "organization": "Dian Nuswantoro University",
       "date": "2017",
       "cv": false,
-      "description": "Designed the UI/UX and developed a mobile app that scans a barcode and retrieves the original data from an API.",
+      "description": "Designed the UI/UX and developed a mobile app that manages campus parking by scanning a barcode and retrieving the original data from a REST API.",
       "image": "static/parkirscan-1eab691642eee9ab760f45337c921846.jpg"
     },
     {
