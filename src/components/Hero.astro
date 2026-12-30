@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { findImage } from '../lib/images.js';
 import Icon from './Icon.astro';
+import Years from './Years.astro';
 
 const { resume, cvUrl } = Astro.props;
 const { profile, highlights, certifications, achievements, spotlight } = resume;
@@ -51,7 +52,7 @@ const stats = [
         <div>
           <Icon name={item.icon} />
           <dt>{item.label}</dt>
-          <dd>{item.value}</dd>
+          <dd><Years text={String(item.value)} /></dd>
         </div>
       ))}
     </dl>

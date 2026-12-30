@@ -35,6 +35,7 @@
   const PROFILE_FIELDS = [
     { key: 'name', label: 'Full name' },
     { key: 'headline', label: 'Headline', hint: 'Shown under your name on the CV.' },
+    { key: 'careerStart', label: 'Professional work since', date: true, hint: 'For example 2022-11. Write {years} in the summary, About or key numbers to show the full years since then.' },
     { key: 'location', label: 'Location' },
     { key: 'email', label: 'Email', inputType: 'email' },
     { key: 'website', label: 'Website', inputType: 'url' },
@@ -60,7 +61,7 @@
     highlights: {
       noun: 'key number',
       fields: [
-        { key: 'value', label: 'Number', hint: 'For example 4+ years or 1,250 users.' },
+        { key: 'value', label: 'Number', hint: 'For example {years}+ years or 1,250 users. {years} counts up by itself.' },
         { key: 'label', label: 'What it measures' },
       ],
       title: (item) => item.value,
@@ -578,7 +579,7 @@
         label: 'Professional summary',
         type: 'textarea',
         wide: true,
-        hint: 'Three or four lines: your role, years of experience, core stack and strongest result.',
+        hint: 'Three or four lines: your role, years of experience, core stack and strongest result. {years} becomes the current number of years.',
       },
       {
         key: 'about',
@@ -626,6 +627,15 @@
 
   const isWebUrl = (url) => /^https?:\/\//i.test(url);
 
+  /** Puts the full years since a "YYYY-MM" month in place of {years}. The website does the same in src/lib/years.js. */
+  function fillYears(text, since) {
+    const match = /^(\d{4})-(\d{1,2})$/.exec(since.trim());
+    if (!match) return text;
+    const today = new Date();
+    const months = (today.getFullYear() - Number(match[1])) * 12 + today.getMonth() + 1 - Number(match[2]);
+    return text.replaceAll('{years}', String(Math.max(0, Math.floor(months / 12))));
+  }
+
   /** 2022-11 becomes 11/2022; a year alone stays as it is. */
   const cvDate = (date) => date.split('-').reverse().join('/');
   const cvRange = (start, end, current) => [cvDate(start), current ? 'Present' : cvDate(end)].filter(Boolean).join(' - ');
@@ -639,7 +649,7 @@
 
     const sections = [];
     if (data.summary.trim()) {
-      sections.push({ title: 'Summary', paragraphs: [data.summary.trim()] });
+      sections.push({ title: 'Summary', paragraphs: [fillYears(data.summary.trim(), data.profile.careerStart)] });
     }
 
     const experience = onCv(data.experience);

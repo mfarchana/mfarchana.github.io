@@ -4,6 +4,9 @@ name: Build and deploy
 on:
   push:
     branches: [master]
+  # On the first of every month, so that the years of experience in the CV stay right.
+  schedule:
+    - cron: '23 1 1 * *'
   workflow_dispatch:
 
 permissions:

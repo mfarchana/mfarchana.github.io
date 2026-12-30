@@ -6,6 +6,7 @@
   "profile": {
     "name": "Mochamad Farchan Ardiatama",
     "headline": "Assistant Manager Trainee (MLE) at OJK | Full-Stack Developer (.NET, Angular, Azure, RPA)",
+    "careerStart": "2022-11",
     "location": "Jakarta, Indonesia",
     "email": "farchan@email.com",
     "website": "https://mfarchana.github.io",
@@ -31,10 +32,10 @@
       }
     ]
   },
-  "summary": "IT professional with 4+ years of experience in software development and digital transformation, now in the Multi Level Entry (MLE) Officer Development Program at Otoritas Jasa Keuangan (OJK), Indonesia's Financial Services Authority, as an IT Programmer. Previously spent more than 3 years at Deloitte (Tax & Legal), progressing from Associate to Senior Associate. Specialized in .NET, Angular, SQL, Microsoft Azure, and Robotic Process Automation (RPA).",
+  "summary": "IT professional with {years}+ years of experience in software development and digital transformation, now in the Multi Level Entry (MLE) Officer Development Program at Otoritas Jasa Keuangan (OJK), Indonesia's Financial Services Authority, as an IT Programmer. Previously spent more than 3 years at Deloitte (Tax & Legal), progressing from Associate to Senior Associate. Specialized in .NET, Angular, SQL, Microsoft Azure, and Robotic Process Automation (RPA).",
   "highlights": [
     {
-      "value": "4+ years",
+      "value": "{years}+ years",
       "label": "of professional experience"
     },
     {
@@ -43,7 +44,7 @@
     }
   ],
   "about": [
-    "Tech-savvy IT professional with a Bachelor's in Information Technology and 4+ years of experience in technology, software development, and digital transformation. I am now an Assistant Manager trainee at Otoritas Jasa Keuangan (OJK), Indonesia's Financial Services Authority, working as an IT Programmer in its Multi Level Entry (MLE) Officer Development Program.",
+    "Tech-savvy IT professional with a Bachelor's in Information Technology and {years}+ years of experience in technology, software development, and digital transformation. I am now an Assistant Manager trainee at Otoritas Jasa Keuangan (OJK), Indonesia's Financial Services Authority, working as an IT Programmer in its Multi Level Entry (MLE) Officer Development Program.",
     "Before OJK, I spent more than 3 years at Deloitte, modernizing tax and legal applications with .NET and Angular and combining Robotic Process Automation (RPA) with traditional development to automate processes and integrate systems.",
     "I like turning business needs into practical, scalable technology. I am adaptable and collaborative, and I keep learning in a fast-changing digital environment."
   ],

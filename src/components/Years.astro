@@ -1,0 +1,11 @@
+---
+// Text with the current number of years in it. years.js corrects the number in pages built before the last anniversary.
+import { resume } from '../lib/resume.js';
+import { PLACEHOLDER, yearsSince } from '../lib/years.js';
+
+const since = resume.profile.careerStart;
+const years = yearsSince(since);
+const parts = years === null ? [Astro.props.text] : Astro.props.text.split(PLACEHOLDER);
+---
+
+{parts.map((part, index) => <Fragment>{index > 0 && <span data-years-since={since}>{years}</span>}{part}</Fragment>)}

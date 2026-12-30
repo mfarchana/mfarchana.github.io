@@ -1,5 +1,6 @@
 // The single content source for the site. The admin page edits and publishes the same file.
 import data from '../../data/resume.json';
+import { PLACEHOLDER, yearsSince } from './years.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -18,7 +19,7 @@ const newestFirst = (a, b) => (b.date ?? '').localeCompare(a.date ?? '');
 
 export const resume = {
   profile: { ...data.profile, socials: list(data.profile?.socials) },
-  summary: data.summary ?? '',
+  summary: (data.summary ?? '').replaceAll(PLACEHOLDER, String(yearsSince(data.profile?.careerStart) ?? PLACEHOLDER)),
   highlights: list(data.highlights),
   about: list(data.about),
   spotlight: { ...data.spotlight, points: list(data.spotlight?.points) },

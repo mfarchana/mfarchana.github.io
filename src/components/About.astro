@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { findImage } from '../lib/images.js';
 import { formatRange, joinParts } from '../lib/resume.js';
 import Icon from './Icon.astro';
+import Years from './Years.astro';
 
 const { resume } = Astro.props;
 const { profile, about, education } = resume;
@@ -14,7 +15,7 @@ const photoAlt = findImage(profile.aboutPhoto) ? profile.aboutPhotoAlt : `Portra
   <div class="wrap about">
     <div class="about-text">
       <h2>A bit <em>about me</em></h2>
-      {about.map((paragraph) => <p>{paragraph}</p>)}
+      {about.map((paragraph) => <p><Years text={paragraph} /></p>)}
       <a class="button" href="#contact">Get in touch <span class="chip"><Icon name="arrow" /></span></a>
     </div>
     <div class="about-visual">
