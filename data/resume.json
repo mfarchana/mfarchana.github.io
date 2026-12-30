@@ -51,6 +51,8 @@
       "items": [
         ".NET",
         "C#",
+        "Laravel",
+        "CodeIgniter",
         "REST APIs",
         "XML integration",
         "Express.js",
@@ -75,15 +77,18 @@
       "cv": false,
       "items": [
         "SQL",
+        "SQL Server",
         "MySQL",
         "Microsoft Azure",
-        "Python"
+        "Python",
+        "HashiCorp Vault"
       ]
     },
     {
       "category": "Automation & Integration",
       "cv": false,
       "items": [
+        "AI",
         "Robotic Process Automation (RPA)",
         "UiPath",
         "CoreTax integration",
@@ -128,7 +133,14 @@
       "bullets": [
         "Undergoing OJK's Multi Level Entry (MLE) Officer Development Program as an IT Programmer."
       ],
-      "tech": [],
+      "tech": [
+        ".NET",
+        "SQL Server",
+        "Laravel",
+        "CodeIgniter",
+        "HashiCorp Vault",
+        "AI"
+      ],
       "logo": "static/logo-ojk.png",
       "image": "",
       "imageCaption": "",
