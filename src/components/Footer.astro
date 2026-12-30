@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
 
-const { profile, links, profileLinks, cvUrl } = Astro.props;
+const { profile, links, profileLinks } = Astro.props;
 const [firstName, ...otherNames] = profile.name.split(' ');
 ---
 
@@ -15,14 +15,13 @@ const [firstName, ...otherNames] = profile.name.split(' ');
       <a class="email-pill" href={`mailto:${profile.email}`}><Icon name="mail" />{profile.email}</a>
     )}
   </div>
-  <p class="big-name" aria-hidden="true"><span>{firstName} <em>{otherNames.join(' ')}</em></span></p>
+  <p class="big-name" aria-hidden="true">{firstName} <em>{otherNames.join(' ')}</em></p>
   <div class="wrap footer-bottom">
     <ul>
       {links.filter((link) => link.id !== 'contact').map((link) => <li><a href={`#${link.id}`}>{link.label}</a></li>)}
     </ul>
     <ul>
       {profileLinks.map((link) => <li><a href={link.url} rel="me">{link.label}</a></li>)}
-      <li><a href={cvUrl} download>Download CV</a></li>
     </ul>
   </div>
 </footer>

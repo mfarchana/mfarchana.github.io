@@ -22,7 +22,6 @@ export const resume = {
   summary: (data.summary ?? '').replaceAll(PLACEHOLDER, String(yearsSince(data.profile?.careerStart) ?? PLACEHOLDER)),
   highlights: list(data.highlights),
   about: list(data.about),
-  spotlight: { ...data.spotlight, points: list(data.spotlight?.points) },
   skills: list(data.skills).filter((group) => list(group.items).length > 0),
   // Some freelance work is shown as a project here. The CV reads the data file itself and keeps it as a role.
   experience: list(data.experience).filter((job) => !job.asProject),

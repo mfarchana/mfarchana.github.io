@@ -5,17 +5,16 @@ import Icon from './Icon.astro';
 import Years from './Years.astro';
 
 const { resume, cvUrl } = Astro.props;
-const { profile, highlights, certifications, achievements, spotlight } = resume;
+const { profile, highlights, certifications, achievements } = resume;
 const person = findImage(profile.heroPhoto);
 const room = findImage(profile.heroBackground);
 
 const iconFor = (label) => (/experience|work/i.test(label) ? 'work' : /graduat|degree|gpa/i.test(label) ? 'degree' : 'number');
 // The last two are counted from the lists further down the page, so they are always right.
-const projectCount = achievements.length + (spotlight.title ? 1 : 0);
 const stats = [
   ...highlights.map((item) => ({ ...item, icon: iconFor(item.label) })),
   { value: certifications.length, label: 'certificates and trainings', icon: 'certificate' },
-  { value: projectCount, label: 'projects and awards', icon: 'project' },
+  { value: achievements.length, label: 'projects and awards', icon: 'project' },
 ].filter((item) => item.value);
 ---
 

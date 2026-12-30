@@ -9,7 +9,7 @@ const { job, level = 'h3', open = false } = Astro.props;
 const Title = level;
 // The organization is named in the row above, so its logo is decorative.
 const logo = logoOf(job);
-const picture = job.featured && logo ? null : findImage(job.image);
+const picture = findImage(job.image);
 const panelLogo = !picture && logo;
 const texts = [job.summary, ...job.bullets].filter(Boolean);
 ---
@@ -29,7 +29,12 @@ const texts = [job.summary, ...job.bullets].filter(Boolean);
     {(panelLogo || picture || job.tech.length > 0) && (
       <div class="job-side">
         {panelLogo && <Image {...panelLogo} />}
-        {picture && <Image src={picture} alt="" widths={[320, 640]} sizes="(max-width: 859px) 84vw, 340px" class="job-picture" />}
+        {picture && (
+          <figure>
+            <Image src={picture} alt="" widths={[320, 640]} sizes="(max-width: 859px) 84vw, 340px" class="job-picture" />
+            {job.imageCaption && <figcaption class="muted">{job.imageCaption}</figcaption>}
+          </figure>
+        )}
         {job.tech.length > 0 && (
           <ul class="tags" aria-label="Technologies">{job.tech.map((item) => <li>{item}</li>)}</ul>
         )}

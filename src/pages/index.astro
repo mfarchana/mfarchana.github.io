@@ -16,12 +16,11 @@ import { resume } from '../lib/resume.js';
 const { profile, summary, about, skills, experience, education } = resume;
 const cvUrl = `/${cvPath(profile.name)}`;
 const photo = findImage(profile.photo);
-const hasProjects = resume.achievements.length > 0 || Boolean(resume.spotlight.title);
 
 const links = [
   { id: 'about', label: 'About', show: about.length > 0 },
   { id: 'experience', label: 'Experience', show: experience.length > 0 },
-  { id: 'projects', label: 'Projects', show: hasProjects },
+  { id: 'projects', label: 'Projects', show: resume.achievements.length > 0 },
   { id: 'skills', label: 'Skills', show: skills.length > 0 },
   { id: 'certifications', label: 'Certifications', show: resume.certifications.length > 0 },
   { id: 'contact', label: 'Contact', show: true },
@@ -64,26 +63,24 @@ const schema = {
     {logoJobs.length > 0 && <Organizations jobs={logoJobs} />}
     {about.length > 0 && <About resume={resume} />}
     {experience.length > 0 && <Experience jobs={experience} />}
-    {hasProjects && <Projects projects={resume.achievements} spotlight={resume.spotlight} />}
+    {resume.achievements.length > 0 && <Projects projects={resume.achievements} />}
     {skills.length > 0 && <Skills resume={resume} />}
     {resume.certifications.length > 0 && <Certifications certifications={resume.certifications} />}
   </main>
 
-  <Footer profile={profile} links={links} profileLinks={profileLinks} cvUrl={cvUrl} />
+  <Footer profile={profile} links={links} profileLinks={profileLinks} />
 </Base>
 
 <script>
   import '../scripts/motion.js';
   import { closeMenuOnUse } from '../scripts/menu.js';
   import { openCertificatesInPlace } from '../scripts/certificates.js';
-  import { connectMarquee } from '../scripts/marquee.js';
   import { connectRail } from '../scripts/rail.js';
   import { connectSkills } from '../scripts/skills.js';
   import { countYears } from '../scripts/years.js';
 
   countYears();
   closeMenuOnUse();
-  connectMarquee();
   connectRail();
   connectSkills();
   openCertificatesInPlace();

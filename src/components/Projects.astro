@@ -4,8 +4,7 @@ import { findImage } from '../lib/images.js';
 import { formatRange } from '../lib/resume.js';
 import Icon from './Icon.astro';
 
-const { projects, spotlight } = Astro.props;
-const screenshot = findImage(spotlight.image);
+const { projects } = Astro.props;
 ---
 
 <section id="projects" class="section projects-section">
@@ -34,35 +33,3 @@ const screenshot = findImage(spotlight.image);
     </ul>
   )}
 </section>
-
-{
-  spotlight.title && (
-    <section class="feature" aria-labelledby="feature-title">
-      <div class="wrap">
-        <div class="feature-head">
-          <h2 id="feature-title">{spotlight.title}</h2>
-          {spotlight.description && <p>{spotlight.description}</p>}
-        </div>
-        {screenshot && (
-          <Image
-            src={screenshot}
-            alt={spotlight.imageAlt || `Screenshot of ${spotlight.title}`}
-            widths={[480, 800, 1200, 1707]}
-            sizes="(max-width: 1020px) 90vw, 920px"
-            class="feature-image"
-          />
-        )}
-        {spotlight.points.length > 0 && (
-          <dl>
-            {spotlight.points.map((point) => (
-              <div>
-                <dt>{point.title}</dt>
-                <dd>{point.text}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-      </div>
-    </section>
-  )
-}

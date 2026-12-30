@@ -10,8 +10,6 @@ const REVEAL_GROUPS = [
   '.about-visual > *',
   '.job',
   '.project',
-  '.feature-image',
-  '.feature dl > div',
   '.skills > div',
   '.certifications li',
 ];
@@ -75,7 +73,7 @@ function revealGroups() {
 
 /** Section titles rise into place word by word. The whole title stays readable for assistive technology. */
 function setTitles() {
-  for (const title of gsap.utils.toArray('h2').filter(isBelowScreen)) {
+  for (const title of gsap.utils.toArray('h2, .big-name').filter(isBelowScreen)) {
     const split = SplitText.create(title, { type: 'words', mask: 'words' });
     gsap.from(split.words, {
       yPercent: 105,
@@ -86,15 +84,6 @@ function setTitles() {
       onComplete: () => split.revert(),
     });
   }
-}
-
-/** The large name in the footer slides into place while the page ends. */
-function slideName() {
-  gsap.from('.big-name span', {
-    x: () => window.innerWidth * 0.35,
-    ease: 'none',
-    scrollTrigger: { trigger: '.big-name', start: 'top bottom', end: 'max', scrub: 0.6, invalidateOnRefresh: true },
-  });
 }
 
 /** Marks the section being read in the menu. */
@@ -127,7 +116,6 @@ export function startAnimations() {
     deepenHero();
     revealGroups();
     setTitles();
-    slideName();
     markSection();
     const stopMeasuring = measureAfterToggle();
     return () => {

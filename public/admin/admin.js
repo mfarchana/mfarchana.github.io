@@ -48,13 +48,6 @@
     { key: 'aboutPhotoAlt', label: 'What the About photo shows', hint: 'Read aloud to visitors who cannot see it.' },
   ];
 
-  const SPOTLIGHT_FIELDS = [
-    { key: 'title', label: 'Project name', hint: 'Leave this empty to hide the project.' },
-    { key: 'image', label: 'Screenshot path', hint: IMAGE_HINT },
-    { key: 'imageAlt', label: 'What the screenshot shows', wide: true, hint: 'Read aloud to visitors who cannot see it.' },
-    { key: 'description', label: 'Description', type: 'textarea', wide: true },
-  ];
-
   const INCLUDE_IN_CV = { key: 'cv', label: 'Include in ATS CV', type: 'checkbox', fallback: true };
 
   const LISTS = {
@@ -66,15 +59,6 @@
       ],
       title: (item) => item.value,
       sub: (item) => item.label,
-    },
-    points: {
-      noun: 'point',
-      fields: [
-        { key: 'title', label: 'Title' },
-        { key: 'text', label: 'Text', type: 'textarea', wide: true },
-      ],
-      title: (item) => item.title,
-      sub: (item) => item.text,
     },
     socials: {
       noun: 'social link',
@@ -127,7 +111,8 @@
         },
         { key: 'tech', label: 'Technologies', type: 'tags', wide: true, hint: `${WEBSITE_ONLY} Separate with commas.` },
         { key: 'logo', label: 'Logo path', wide: true, hint: `${IMAGE_HINT} It is shown on a white background.` },
-        { key: 'image', label: 'Image path', wide: true, hint: 'Shown when an earlier role is opened, and on the card if it is shown under Projects.' },
+        { key: 'image', label: 'Image path', wide: true, hint: 'Shown when the role is opened, and on the card if it is shown under Projects.' },
+        { key: 'imageCaption', label: 'Text below the image', wide: true, hint: `${WEBSITE_ONLY} Optional.` },
       ],
       title: (item) => item.role,
       sub: (item) => [item.company, formatRange(item.start, item.end, item.current)].filter(Boolean).join(' · '),
@@ -190,7 +175,6 @@
   const SECTIONS = [
     { id: 'profile', label: 'Profile' },
     { id: 'summary', label: 'Summary & about' },
-    { id: 'spotlight', label: 'Spotlight project' },
     { id: 'skills', label: 'Skills', list: 'skills' },
     { id: 'experience', label: 'Experience', list: 'experience' },
     { id: 'education', label: 'Education', list: 'education' },
@@ -340,15 +324,12 @@
     const source = isObject(raw) ? raw : {};
     const profile = normalizeFields(source.profile, PROFILE_FIELDS);
     profile.socials = normalizeList(isObject(source.profile) ? source.profile.socials : [], 'socials');
-    const spotlight = normalizeFields(source.spotlight, SPOTLIGHT_FIELDS);
-    spotlight.points = normalizeList(isObject(source.spotlight) ? source.spotlight.points : [], 'points');
     return {
       meta: { version: 1, updatedAt: toText(isObject(source.meta) ? source.meta.updatedAt : '') },
       profile,
       summary: toText(source.summary),
       highlights: normalizeList(source.highlights, 'highlights'),
       about: toTextList(source.about),
-      spotlight,
       skills: normalizeList(source.skills, 'skills'),
       experience: normalizeList(source.experience, 'experience'),
       education: normalizeList(source.education, 'education'),
@@ -596,17 +577,6 @@
       h('h2', { class: 'subhead' }, 'Key numbers'),
       h('p', { class: 'hint' }, `${WEBSITE_ONLY} They appear just below your name on the homepage.`),
       ...renderList(state.data.highlights, 'highlights'),
-    ];
-  }
-
-  function renderSpotlight() {
-    const { grid } = renderFields(state.data.spotlight, SPOTLIGHT_FIELDS, () => changed());
-    return [
-      sectionHead('Spotlight project', 'One project shown with more detail, at the end of "Projects and awards" on the homepage. It is not on the CV.'),
-      h('div', { class: 'card' }, grid),
-      h('h2', { class: 'subhead' }, 'Points'),
-      h('p', { class: 'hint' }, 'What the project does. Five or six short points work best.'),
-      ...renderList(state.data.spotlight.points, 'points'),
     ];
   }
 
@@ -1135,7 +1105,6 @@
     let content;
     if (section.id === 'profile') content = renderProfile();
     else if (section.id === 'summary') content = renderSummary();
-    else if (section.id === 'spotlight') content = renderSpotlight();
     else if (section.id === 'cv') content = renderCvSection();
     else if (section.id === 'publish') content = renderPublishSection();
     else content = renderListSection(section);

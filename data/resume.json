@@ -25,10 +25,6 @@
       {
         "label": "Instagram",
         "url": "https://instagram.com/aanuser"
-      },
-      {
-        "label": "Facebook",
-        "url": "https://facebook.com/aanuser"
       }
     ]
   },
@@ -48,38 +44,6 @@
     "Before OJK, I spent more than 3 years at Deloitte, modernizing tax and legal applications with .NET and Angular and combining Robotic Process Automation (RPA) with traditional development to automate processes and integrate systems.",
     "I like turning business needs into practical, scalable technology. I am adaptable and collaborative, and I keep learning in a fast-changing digital environment."
   ],
-  "spotlight": {
-    "title": "Smart Information Display (SID 4.0)",
-    "description": "A Laboratory Information Management System (LIMS) for the Quality Assurance Production Unit Cilacap at PT Pertamina Lubricants, built with React.js, Express.js and MySQL.",
-    "image": "static/sid-ce2bc7b2942ccd3296961ca7c6f63b54.png",
-    "imageAlt": "Login screen of SID 4.0 at Pertamina Lubricants",
-    "points": [
-      {
-        "title": "Quality checks",
-        "text": "Checks conformity to specification, with custom notifications for each process."
-      },
-      {
-        "title": "Traceable approvals",
-        "text": "Multilevel authorization and verification, with traceable records."
-      },
-      {
-        "title": "Automatic reports",
-        "text": "Reports are generated automatically."
-      },
-      {
-        "title": "Viscosity calculator",
-        "text": "Calculates the kinematic viscosity of lubricant blends based on ASTM D7152, integrated with the production process."
-      },
-      {
-        "title": "Blendic",
-        "text": "Predicts kinematic viscosity changes caused by raw material variations."
-      },
-      {
-        "title": "Connected systems",
-        "text": "Integrated with Pertamina's SiAP (Sistem Administrasi Pertamina), with IoT for energy efficiency."
-      }
-    ]
-  },
   "skills": [
     {
       "category": "Backend",
@@ -166,7 +130,8 @@
       ],
       "tech": [],
       "logo": "static/logo-ojk.png",
-      "image": ""
+      "image": "",
+      "imageCaption": ""
     },
     {
       "role": "Senior Associate, Digital Transformation",
@@ -200,7 +165,8 @@
         "RPA"
       ],
       "logo": "static/logo-deloitte.png",
-      "image": "static/deloitteLogo-0b60c0cbd0dd0af7f14b7c5ec9f9e174.jpg"
+      "image": "",
+      "imageCaption": ""
     },
     {
       "role": "Associate, Digital Transformation",
@@ -230,7 +196,8 @@
         "REST APIs"
       ],
       "logo": "static/logo-deloitte.png",
-      "image": "static/deloitteLogo-0b60c0cbd0dd0af7f14b7c5ec9f9e174.jpg"
+      "image": "",
+      "imageCaption": ""
     },
     {
       "role": "Full Stack Developer",
@@ -263,7 +230,8 @@
         "IoT"
       ],
       "logo": "static/logo-pertamina-lubricants.png",
-      "image": "static/sid-ce2bc7b2942ccd3296961ca7c6f63b54.png"
+      "image": "static/sid-ce2bc7b2942ccd3296961ca7c6f63b54.png",
+      "imageCaption": "Login screen of SID 4.0 at Pertamina Lubricants"
     },
     {
       "role": "Awardee, Fresh Graduate Digital Talent: Big Data Using Python",
@@ -284,7 +252,8 @@
       ],
       "tech": [],
       "logo": "static/logo-digitalent.png",
-      "image": ""
+      "image": "",
+      "imageCaption": ""
     },
     {
       "role": "Mobile Application Developer",
@@ -305,7 +274,8 @@
       ],
       "tech": [],
       "logo": "",
-      "image": "static/mtelemedis-136e78465cc80968e40d4bc3e7f42232.png"
+      "image": "static/mtelemedis-136e78465cc80968e40d4bc3e7f42232.png",
+      "imageCaption": ""
     },
     {
       "role": "Mobile Application Developer",
@@ -325,7 +295,8 @@
       ],
       "tech": [],
       "logo": "static/logo-taspen.png",
-      "image": "static/taspen-c4162a2427b0b1d7be598dc88a8a85bf.jpg"
+      "image": "static/taspen-c4162a2427b0b1d7be598dc88a8a85bf.jpg",
+      "imageCaption": ""
     },
     {
       "role": "Mobile Application Developer",
@@ -345,7 +316,8 @@
       ],
       "tech": [],
       "logo": "static/logo-bpbd-semarang.png",
-      "image": ""
+      "image": "",
+      "imageCaption": ""
     },
     {
       "role": "Computer Lab Assistant",
@@ -366,7 +338,8 @@
       ],
       "tech": [],
       "logo": "static/logo-udinus.png",
-      "image": "static/labdas-a09cf73041c7a055906c04684c8ff48a.jpeg"
+      "image": "static/labdas-a09cf73041c7a055906c04684c8ff48a.jpeg",
+      "imageCaption": ""
     },
     {
       "role": "Mobile Application Developer",
@@ -387,7 +360,8 @@
       ],
       "tech": [],
       "logo": "",
-      "image": ""
+      "image": "",
+      "imageCaption": ""
     },
     {
       "role": "Instructor",
@@ -406,8 +380,9 @@
         "Trained new students in mobile programming, especially Android."
       ],
       "tech": [],
-      "logo": "",
-      "image": "static/aanDU-44820aeaff36bf888dd1ed9874d8ff4c.jpg"
+      "logo": "static/logo-udinus.png",
+      "image": "static/aanDU-44820aeaff36bf888dd1ed9874d8ff4c.jpg",
+      "imageCaption": ""
     },
     {
       "role": "Network Technician",
@@ -427,8 +402,9 @@
         "Migrated networks, including Cisco routers and switches, to new devices."
       ],
       "tech": [],
-      "logo": "",
-      "image": "static/btn-79b74a849a4979f6f973a07cc5b799ac.jpeg"
+      "logo": "static/logo-sinergy.png",
+      "image": "static/btn-79b74a849a4979f6f973a07cc5b799ac.jpeg",
+      "imageCaption": ""
     }
   ],
   "education": [
