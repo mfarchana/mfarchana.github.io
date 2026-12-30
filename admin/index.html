@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'"
+    />
+    <title>Portfolio admin</title>
+    <link rel="icon" type="image/png" href="../favicon-32x32.png" />
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <p class="brand"><span class="brand-mark" aria-hidden="true"></span>Portfolio admin</p>
+      <p id="status" class="status" role="status"></p>
+      <a class="btn btn-quiet" href="../">View site</a>
+    </header>
+
+    <div class="shell">
+      <nav id="nav" class="nav" aria-label="Sections"></nav>
+      <main id="main" class="main" tabindex="-1">
+        <p class="lead">Loading your data…</p>
+      </main>
+    </div>
+
+    <noscript>
+      <p class="notice notice-error">This page needs JavaScript to edit your portfolio data.</p>
+    </noscript>
+
+    <script src="admin.js" defer></script>
+  </body>
+</html>

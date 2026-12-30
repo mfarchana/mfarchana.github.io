@@ -1,0 +1,411 @@
+{
+  "meta": {
+    "version": 1,
+    "updatedAt": "2026-12-30"
+  },
+  "profile": {
+    "name": "Mochamad Farchan Ardiatama",
+    "headline": "Digital Transformation | Full-Stack Developer (.NET, Angular, Azure, RPA)",
+    "location": "Cilacap, Indonesia",
+    "email": "farchan@email.com",
+    "website": "https://mfarchana.github.io",
+    "linkedin": "https://www.linkedin.com/in/mfarchana/",
+    "github": "https://github.com/mfarchana",
+    "photo": "static/aan2-7b380e60e34a0119bfaa98f5f99f1145.png",
+    "socials": [
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/mfarchana/"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://instagram.com/aanuser"
+      },
+      {
+        "label": "Facebook",
+        "url": "https://facebook.com/aanuser"
+      }
+    ]
+  },
+  "summary": "Full-stack developer and digital transformation professional with 4+ years of experience, including more than 3 years as a Senior Associate at Deloitte (Tax & Legal). Specialized in .NET, Angular, SQL, Microsoft Azure, and Robotic Process Automation (RPA), delivering secure, scalable enterprise applications and process automation. Combines RPA with traditional development to streamline workflows and cut operating costs, contributing to USD 98,233 in total cost savings.",
+  "about": [
+    "Tech-savvy IT professional with a Bachelor's in Information Technology and 4+ years of experience, including 3 years at Deloitte as a Senior Associate.",
+    "I deliver scalable, secure, and business-aligned solutions using .NET, Angular, SQL, cloud platforms, and Robotic Process Automation (RPA). My work spans enterprise systems, process automation, and digital strategy—turning complex challenges into impactful results.",
+    "At Deloitte, I have driven initiatives that combine RPA with traditional development to automate processes, boost efficiency, and integrate systems seamlessly. I thrive in fast-paced, collaborative environments, translating client needs into actionable, innovative solutions that drive measurable value."
+  ],
+  "skills": [
+    {
+      "category": "Backend",
+      "items": [
+        ".NET",
+        "REST APIs",
+        "XML integration",
+        "Express.js",
+        "Prisma ORM"
+      ]
+    },
+    {
+      "category": "Frontend",
+      "items": [
+        "Angular",
+        "Blazor",
+        "React.js",
+        "Next.js",
+        "Material UI",
+        "JavaScript"
+      ]
+    },
+    {
+      "category": "Data & Cloud",
+      "items": [
+        "SQL",
+        "MySQL",
+        "Microsoft Azure"
+      ]
+    },
+    {
+      "category": "Automation & Integration",
+      "items": [
+        "Robotic Process Automation (RPA)",
+        "CoreTax integration",
+        "GlobalAdvantage integration",
+        "IoT"
+      ]
+    },
+    {
+      "category": "Mobile",
+      "items": [
+        "Flutter",
+        "Android (Kotlin)",
+        "Firebase"
+      ]
+    },
+    {
+      "category": "Other",
+      "items": [
+        "Framework and dependency modernization",
+        "Cisco routers and switches",
+        "UI/UX"
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "role": "Senior Associate, Digital Transformation",
+      "company": "Deloitte Touche Solutions (Tax & Legal)",
+      "type": "",
+      "location": "",
+      "start": "2022-11",
+      "end": "2026-07",
+      "current": false,
+      "cv": true,
+      "summary": "",
+      "bullets": [
+        "Designed, developed, and modernized business-critical enterprise applications using .NET, Angular, and Blazor on Microsoft Azure.",
+        "Delivered automation and optimization initiatives that generated USD 98,233 in total cost savings while improving productivity and accuracy.",
+        "Implemented RPA solutions integrated with traditional development across tax automation, data transformation, and system integration projects, reducing manual effort.",
+        "Integrated enterprise systems with CoreTax and GlobalAdvantage through XML and REST APIs.",
+        "Upgraded frameworks and dependencies to the latest versions, strengthening security, scalability, and maintainability."
+      ],
+      "tech": [
+        ".NET",
+        "Angular",
+        "Blazor",
+        "SQL",
+        "Microsoft Azure",
+        "RPA"
+      ],
+      "image": "static/deloitteLogo-0b60c0cbd0dd0af7f14b7c5ec9f9e174.jpg"
+    },
+    {
+      "role": "Full Stack Developer",
+      "company": "PT Pertamina Lubricants",
+      "type": "Internship",
+      "location": "",
+      "start": "2021-10",
+      "end": "2022-11",
+      "current": false,
+      "cv": true,
+      "summary": "",
+      "bullets": [
+        "Built Smart Information Display (SID 4.0), a Laboratory Information Management System (LIMS) for the Quality Assurance Production Unit Cilacap (PUC), using React.js, Material UI, Express.js, Prisma ORM, and MySQL over RESTful APIs.",
+        "Implemented per-process custom notifications, specification conformity checks, traceable records, multilevel authorization and verification, and automatically generated reports.",
+        "Developed a kinematic viscosity calculator for lubricant blends based on ASTM D7152 and integrated it with the production process.",
+        "Created \"Blendic\" to predict kinematic viscosity changes caused by raw material variations.",
+        "Integrated SID with Pertamina's SiAP (Sistem Administrasi Pertamina) and implemented IoT for energy efficiency."
+      ],
+      "tech": [
+        "React.js",
+        "Material UI",
+        "Express.js",
+        "Prisma ORM",
+        "MySQL",
+        "IoT"
+      ],
+      "image": "static/sid-ce2bc7b2942ccd3296961ca7c6f63b54.png"
+    },
+    {
+      "role": "Mobile Application Developer",
+      "company": "mTeleMedis",
+      "type": "Freelance",
+      "location": "",
+      "start": "2021-02",
+      "end": "2021-04",
+      "current": false,
+      "cv": true,
+      "summary": "",
+      "bullets": [
+        "Built telemedicine mobile apps that let patients and doctors communicate.",
+        "Secured real-time communication with modern encryption."
+      ],
+      "tech": [],
+      "image": "static/mtelemedis-136e78465cc80968e40d4bc3e7f42232.png"
+    },
+    {
+      "role": "Mobile Application Developer",
+      "company": "PT TASPEN (Persero)",
+      "type": "Freelance",
+      "location": "",
+      "start": "2020-08",
+      "end": "2020-11",
+      "current": false,
+      "cv": true,
+      "summary": "",
+      "bullets": [
+        "Developed an authorized mobile application that simplifies data management for retired customers by verifying which retirees are active."
+      ],
+      "tech": [],
+      "image": "static/taspen-c4162a2427b0b1d7be598dc88a8a85bf.jpg"
+    },
+    {
+      "role": "Mobile Application Developer",
+      "company": "Badan Penanggulangan Bencana Daerah (BPBD) Semarang",
+      "type": "Internship",
+      "location": "",
+      "start": "2020-01",
+      "end": "2020-03",
+      "current": false,
+      "cv": true,
+      "summary": "",
+      "bullets": [
+        "Built a mobile application that internal employees use to submit complaints about work facilities in each division."
+      ],
+      "tech": [],
+      "image": "static/bpbd-aeffa97c64a4a954c02fcfe15892dd65.jpeg"
+    },
+    {
+      "role": "Computer Lab Assistant",
+      "company": "Computer Laboratory, Dian Nuswantoro University",
+      "type": "",
+      "location": "",
+      "start": "2019-09",
+      "end": "2020-05",
+      "current": false,
+      "cv": true,
+      "summary": "",
+      "bullets": [
+        "Assisted lecturers in delivering training sessions.",
+        "Guided students through hands-on practice of programming languages."
+      ],
+      "tech": [],
+      "image": "static/labdas-a09cf73041c7a055906c04684c8ff48a.jpeg"
+    },
+    {
+      "role": "Mobile Application Developer",
+      "company": "EasyNterior",
+      "type": "Freelance",
+      "location": "",
+      "start": "2019-07",
+      "end": "2020-01",
+      "current": false,
+      "cv": true,
+      "summary": "",
+      "bullets": [
+        "Built a business application that connects clients with interior designers.",
+        "Developed a chat module for real-time communication."
+      ],
+      "tech": [],
+      "image": ""
+    },
+    {
+      "role": "Instructor",
+      "company": "Doscom University",
+      "type": "",
+      "location": "",
+      "start": "2019",
+      "end": "2019",
+      "current": false,
+      "cv": false,
+      "summary": "",
+      "bullets": [
+        "Trained new students in mobile programming, especially Android."
+      ],
+      "tech": [],
+      "image": "static/aanDU-44820aeaff36bf888dd1ed9874d8ff4c.jpg"
+    },
+    {
+      "role": "Network Technician",
+      "company": "PT. Sinergy Informasi Pratama",
+      "type": "Freelance",
+      "location": "",
+      "start": "2018-12",
+      "end": "2018-12",
+      "current": false,
+      "cv": true,
+      "summary": "",
+      "bullets": [
+        "Managed two sites at PT. Bank Tabungan Negara, in Magelang and Yogyakarta.",
+        "Migrated networks, including Cisco routers and switches, to new devices."
+      ],
+      "tech": [],
+      "image": "static/btn-79b74a849a4979f6f973a07cc5b799ac.jpeg"
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor's Degree in Informatics Engineering",
+      "school": "Dian Nuswantoro University",
+      "location": "",
+      "start": "",
+      "end": "2021",
+      "cv": true,
+      "details": [
+        "Graduated cum laude with a GPA of 3.87."
+      ]
+    }
+  ],
+  "certifications": [
+    {
+      "name": "Internship Certificate",
+      "issuer": "PT Pertamina Lubricants",
+      "date": "2022-11",
+      "url": "",
+      "image": "static/pertaminaLubricant-c135219db69f5a713a91478255185f36.jpg",
+      "cv": false
+    },
+    {
+      "name": "IoT Fundamentals: Big Data & Analytics",
+      "issuer": "",
+      "date": "2021",
+      "url": "",
+      "image": "static/bigdata-11208a2739492f53ef67b73d2ceab765.jpg",
+      "cv": true
+    },
+    {
+      "name": "PCAP: Programming Essentials in Python",
+      "issuer": "",
+      "date": "2021",
+      "url": "",
+      "image": "static/Python-d7788bc680312a245a1ad975000b21d9.jpg",
+      "cv": true
+    },
+    {
+      "name": "Build a Firebase Android Application",
+      "issuer": "Coursera",
+      "date": "2020",
+      "url": "",
+      "image": "static/CourseraApp-8377930760a60876f95e1640a43b89fb.jpg",
+      "cv": true
+    },
+    {
+      "name": "Build a Firebase Web Application",
+      "issuer": "Coursera",
+      "date": "2020",
+      "url": "",
+      "image": "static/CourseraWeb-a4a030a584c515776857c4e0b1550d23.jpg",
+      "cv": true
+    },
+    {
+      "name": "Creating an Interactive Story with Flutter",
+      "issuer": "Coursera",
+      "date": "2020",
+      "url": "",
+      "image": "static/CourseraFlutter-c3ebf67533ef1355ca93d35a497e0cdd.jpg",
+      "cv": true
+    },
+    {
+      "name": "ADSION: Android Developer Sharing and Action (Android Jetpack)",
+      "issuer": "",
+      "date": "2019",
+      "url": "",
+      "image": "static/adsion-5332d8ea868ad865a453e2381fbe65c9.jpg",
+      "cv": false
+    },
+    {
+      "name": "Kotlin Android Developer Expert",
+      "issuer": "",
+      "date": "2018",
+      "url": "",
+      "image": "static/Kotlin-dbcafc8ecbff38f384b916e7081817fc.jpg",
+      "cv": true
+    },
+    {
+      "name": "ChatBot LINE Bot Designer",
+      "issuer": "",
+      "date": "2018",
+      "url": "",
+      "image": "static/LineChatBOt-49b270fdb6a9b6ffc8c2f0ea46dabcaa.jpg",
+      "cv": false
+    },
+    {
+      "name": "Indonesia Android Kejar 3.0",
+      "issuer": "",
+      "date": "2017",
+      "url": "",
+      "image": "static/IAK-a9138265ac66bbea5419928abc04289c.png",
+      "cv": false
+    }
+  ],
+  "achievements": [
+    {
+      "title": "AyoDolan mobile app",
+      "organization": "",
+      "date": "2021",
+      "description": "Developed a smartphone app that lets users scan for tourist attractions using just their phone.",
+      "image": "static/ayodolan-bb6b1fdfad0c4b2d58c1064ec0ee1c1d.png",
+      "cv": true
+    },
+    {
+      "title": "Top 10 Finalist, Fintech Hackathon",
+      "organization": "Ministry of Research, Technology and Higher Education Indonesia",
+      "date": "2019-04",
+      "description": "Built a personal finance monitoring mobile app and demonstrated it to the jury in Bandung.",
+      "image": "static/hackaton-4fe53cb8f7e7d2d7abb5b5851563eb8c.jpeg",
+      "cv": true
+    },
+    {
+      "title": "ParkirScanner, Creanovation Expo Competition",
+      "organization": "Dian Nuswantoro University",
+      "date": "2017",
+      "description": "Designed the UI/UX and developed a mobile app that scans a barcode and retrieves the original data from an API.",
+      "image": "static/parkirscan-1eab691642eee9ab760f45337c921846.jpg",
+      "cv": false
+    },
+    {
+      "title": "3rd Place, IT Network/System Administrator, Lomba Kompetensi Siswa",
+      "organization": "Central Java Province",
+      "date": "2016",
+      "description": "Represented SMK Negeri 1 Cilacap at the provincial competition after winning 1st place at the Cilacap Regency level.",
+      "image": "static/Prov-d11550f4b8c9a4c715230b3243c1272d.jpg",
+      "cv": true
+    },
+    {
+      "title": "2nd Place, Web Design (school level)",
+      "organization": "SMK Negeri 1 Cilacap",
+      "date": "2014",
+      "description": "",
+      "image": "static/Web-430449e422c1b44e32462ba6b61035a2.jpg",
+      "cv": false
+    }
+  ],
+  "languages": [
+    {
+      "name": "Indonesian",
+      "level": ""
+    },
+    {
+      "name": "English",
+      "level": ""
+    }
+  ]
+}
