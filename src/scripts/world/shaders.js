@@ -17,6 +17,8 @@ struct Shape {
   vec3 stretch; // spreads the blocks without changing their size
   vec3 size;    // scales the blocks themselves
   float wave;
+  float curl;   // ribbon only: 0 = straight line, 1 = closed ring
+  float twist;  // ribbon only: turns along its length
 };
 uniform Shape uA;
 uniform Shape uB;
@@ -56,6 +58,13 @@ mat3 spinAround(vec3 axis, float angle) {
 }
 
 void place(Shape shape, vec4 spot, float spin, out vec3 center, out mat3 turn) {
+  if (shape.curl > 0.0) {
+    float bend = spot.w * shape.curl;
+    float radius = spot.x / shape.curl;
+    center = shape.turn * vec3(cos(bend) * radius - radius + spot.x, sin(bend) * radius, 0.0) + shape.origin;
+    turn = shape.turn * spinAround(vec3(0.0, 0.0, 1.0), bend) * spinAround(vec3(0.0, 1.0, 0.0), spot.w * shape.twist + uTime * 0.3);
+    return;
+  }
   float angle = spin * uTime;
   float s = sin(angle), c = cos(angle);
   vec3 local = vec3(spot.x * c - spot.y * s, spot.x * s + spot.y * c, spot.z) * shape.stretch;
@@ -87,7 +96,8 @@ void main() {
   place(uA, aPlaceA, aSizeA.w, centerA, turnA);
   place(uB, aPlaceB, aSizeB.w, centerB, turnB);
   vec3 center = mix(centerA, centerB, travel);
-  vec3 halfSize = 0.5 * mix(aSizeA.xyz * uA.size, aSizeB.xyz * uB.size, travel);
+  float rest = 1.0 - travel; // large blocks shrink early, so nothing big tumbles about
+  vec3 halfSize = 0.5 * mix(aSizeA.xyz * uA.size, aSizeB.xyz * uB.size, 1.0 - rest * rest * rest);
   vec4 color = mix(aColorA, aColorB, travel);
 
   // On the way they swing out and whirl around the middle of the screen.
@@ -112,7 +122,7 @@ void main() {
   float ring = (length(fromShock) - uShock.z * 1.5) * 6.0;
   float shock = exp(-ring * ring) * uShock.w;
   center += (vec3(normalize(away + 1e-4), 0.9) * push * 0.075 + vec3(normalize(fromShock + 1e-4) * 0.4, 1.0) * shock * 0.09) * distance;
-  float tumble = flight * (1.5 + 4.0 * chance.z) + push * 1.3 * (chance.y + 0.3) + shock * 0.8;
+  float tumble = flight * (0.6 + 1.6 * chance.z) + push * 1.3 * (chance.y + 0.3) + shock * 0.8;
   if (tumble > 0.001) turn = turn * spinAround(normalize(stray + vec3(0.01, 0.02, 0.03)), tumble);
 
   // Blocks shrink away right in front of the camera instead of filling the screen.

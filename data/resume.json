@@ -5,8 +5,8 @@
   },
   "profile": {
     "name": "Mochamad Farchan Ardiatama",
-    "headline": "Digital Transformation | Full-Stack Developer (.NET, Angular, Azure, RPA)",
-    "location": "Cilacap, Indonesia",
+    "headline": "Assistant Manager Trainee (MLE) at OJK | Full-Stack Developer (.NET, Angular, Azure, RPA)",
+    "location": "Jakarta, Indonesia",
     "email": "farchan@email.com",
     "website": "https://mfarchana.github.io",
     "linkedin": "https://www.linkedin.com/in/mfarchana/",
@@ -27,7 +27,7 @@
       }
     ]
   },
-  "summary": "Full-stack developer and digital transformation professional with 4+ years of experience, including more than 3 years as a Senior Associate at Deloitte (Tax & Legal). Specialized in .NET, Angular, SQL, Microsoft Azure, and Robotic Process Automation (RPA), delivering secure, scalable enterprise applications and process automation. Combines RPA with traditional development to streamline workflows and cut operating costs, contributing to USD 98,233 in total cost savings.",
+  "summary": "IT professional with 4+ years of experience in software development and digital transformation, now in the Multi Level Entry (MLE) Officer Development Program at Otoritas Jasa Keuangan (OJK), Indonesia's Financial Services Authority, as an IT Programmer. Previously spent more than 3 years at Deloitte (Tax & Legal), progressing from Associate to Senior Associate. Specialized in .NET, Angular, SQL, Microsoft Azure, and Robotic Process Automation (RPA), with work contributing to USD 98,233 in total cost savings.",
   "highlights": [
     {
       "value": "4+ years",
@@ -43,9 +43,9 @@
     }
   ],
   "about": [
-    "Tech-savvy IT professional with a Bachelor's in Information Technology and 4+ years of experience, including 3 years at Deloitte as a Senior Associate.",
-    "I deliver scalable, secure, and business-aligned solutions using .NET, Angular, SQL, cloud platforms, and Robotic Process Automation (RPA). My work spans enterprise systems, process automation, and digital strategy—turning complex challenges into impactful results.",
-    "At Deloitte, I have driven initiatives that combine RPA with traditional development to automate processes, boost efficiency, and integrate systems seamlessly. I thrive in fast-paced, collaborative environments, translating client needs into actionable, innovative solutions that drive measurable value."
+    "Tech-savvy IT professional with a Bachelor's in Information Technology and 4+ years of experience in technology, software development, and digital transformation. I am now an Assistant Manager trainee at Otoritas Jasa Keuangan (OJK), Indonesia's Financial Services Authority, working as an IT Programmer in its Multi Level Entry (MLE) Officer Development Program.",
+    "Before OJK, I spent more than 3 years at Deloitte, modernizing tax and legal applications with .NET and Angular and combining Robotic Process Automation (RPA) with traditional development to automate processes and integrate systems.",
+    "I like turning business needs into practical, scalable technology. I am adaptable and collaborative, and I keep learning in a fast-changing digital environment."
   ],
   "spotlight": {
     "title": "Smart Information Display (SID 4.0)",
@@ -85,6 +85,7 @@
       "cv": false,
       "items": [
         ".NET",
+        "C#",
         "REST APIs",
         "XML integration",
         "Express.js",
@@ -96,6 +97,7 @@
       "cv": false,
       "items": [
         "Angular",
+        "TypeScript",
         "Blazor",
         "React.js",
         "Next.js",
@@ -109,7 +111,8 @@
       "items": [
         "SQL",
         "MySQL",
-        "Microsoft Azure"
+        "Microsoft Azure",
+        "Python"
       ]
     },
     {
@@ -117,6 +120,7 @@
       "cv": false,
       "items": [
         "Robotic Process Automation (RPA)",
+        "UiPath",
         "CoreTax integration",
         "GlobalAdvantage integration",
         "IoT"
@@ -143,27 +147,47 @@
   ],
   "experience": [
     {
+      "role": "Multi Level Entry (MLE) - Assistant Manager",
+      "company": "Otoritas Jasa Keuangan (OJK)",
+      "type": "",
+      "location": "Jakarta, Indonesia",
+      "url": "https://www.ojk.go.id",
+      "start": "2026-07",
+      "end": "",
+      "current": true,
+      "cv": true,
+      "featured": true,
+      "summary": "",
+      "bullets": [
+        "Undergoing OJK's Multi Level Entry (MLE) Officer Development Program as an IT Programmer."
+      ],
+      "tech": [],
+      "image": ""
+    },
+    {
       "role": "Senior Associate, Digital Transformation",
       "company": "Deloitte Touche Solutions (Tax & Legal)",
       "type": "",
-      "location": "",
+      "location": "Central Jakarta, Indonesia",
       "url": "https://www2.deloitte.com/id/en.html",
-      "start": "2022-11",
-      "end": "2026-07",
+      "start": "2024-09",
+      "end": "2026-06",
       "current": false,
       "cv": true,
       "featured": true,
       "summary": "",
       "bullets": [
-        "Designed, developed, and modernized business-critical enterprise applications using .NET, Angular, and Blazor on Microsoft Azure.",
+        "Modernized iLog, an enterprise platform for Tax and Legal operations handling compliance-critical workflows and high-volume transactional data, by upgrading its backend to .NET 8.",
+        "Built an integration layer that standardizes XML and REST API communication, and enhanced the GlobalAdvantage integration to synchronize tax and legal data across Deloitte's global platforms.",
         "Delivered automation and optimization initiatives that generated USD 98,233 in total cost savings while improving productivity and accuracy.",
         "Implemented RPA solutions integrated with traditional development across tax automation, data transformation, and system integration projects, reducing manual effort.",
-        "Integrated enterprise systems with CoreTax and GlobalAdvantage through XML and REST APIs.",
-        "Upgraded frameworks and dependencies to the latest versions, strengthening security, scalability, and maintainability."
+        "Improved system performance and scalability, and reduced integration failures and manual reconciliation."
       ],
       "tech": [
         ".NET",
-        "Angular",
+        "C#",
+        "REST APIs",
+        "XML",
         "Blazor",
         "SQL",
         "Microsoft Azure",
@@ -172,10 +196,37 @@
       "image": "static/deloitteLogo-0b60c0cbd0dd0af7f14b7c5ec9f9e174.jpg"
     },
     {
+      "role": "Associate, Digital Transformation",
+      "company": "Deloitte Touche Solutions (Tax & Legal)",
+      "type": "",
+      "location": "Central Jakarta, Indonesia",
+      "url": "https://www2.deloitte.com/id/en.html",
+      "start": "2022-11",
+      "end": "2024-09",
+      "current": false,
+      "cv": true,
+      "featured": true,
+      "summary": "",
+      "bullets": [
+        "Migrated Excel and VBA macro working papers into the Withholding Tax Application, a centralized web application with embedded tax rules and validation.",
+        "Integrated the application with CoreTax for automated data exchange across end-to-end withholding tax workflows.",
+        "Modernized the frontend with Angular and designed secure, scalable, and auditable .NET backend services.",
+        "Standardized working papers across engagements, with role-based access, approvals, and a traceable audit trail."
+      ],
+      "tech": [
+        ".NET",
+        "C#",
+        "Angular",
+        "TypeScript",
+        "REST APIs"
+      ],
+      "image": "static/deloitteLogo-0b60c0cbd0dd0af7f14b7c5ec9f9e174.jpg"
+    },
+    {
       "role": "Full Stack Developer",
       "company": "PT Pertamina Lubricants",
       "type": "Internship",
-      "location": "",
+      "location": "Cilacap, Central Java",
       "url": "https://www.pertaminalubricants.com/",
       "start": "2021-10",
       "end": "2022-11",
@@ -200,6 +251,24 @@
         "IoT"
       ],
       "image": "static/sid-ce2bc7b2942ccd3296961ca7c6f63b54.png"
+    },
+    {
+      "role": "Awardee, Fresh Graduate Digital Talent: Big Data Using Python",
+      "company": "Digital Talent Scholarship, Kominfo",
+      "type": "",
+      "location": "",
+      "url": "",
+      "start": "2021-07",
+      "end": "2021-09",
+      "current": false,
+      "cv": true,
+      "featured": false,
+      "summary": "",
+      "bullets": [
+        "Completed intensive hands-on training in big data analysis, Python programming, statistical analysis, and machine learning techniques."
+      ],
+      "tech": [],
+      "image": ""
     },
     {
       "role": "Mobile Application Developer",
@@ -331,8 +400,8 @@
       "school": "Dian Nuswantoro University",
       "location": "",
       "cv": true,
-      "start": "",
-      "end": "2021",
+      "start": "2017-09",
+      "end": "2021-02",
       "details": [
         "Graduated cum laude with a GPA of 3.87."
       ]
@@ -418,6 +487,22 @@
       "cv": false,
       "url": "",
       "image": "static/IAK-a9138265ac66bbea5419928abc04289c.png"
+    },
+    {
+      "name": "Angular: Ecosystems",
+      "issuer": "",
+      "date": "",
+      "cv": false,
+      "url": "",
+      "image": ""
+    },
+    {
+      "name": "Learning Angular",
+      "issuer": "",
+      "date": "",
+      "cv": false,
+      "url": "",
+      "image": ""
     }
   ],
   "achievements": [
@@ -466,12 +551,12 @@
     {
       "name": "Indonesian",
       "cv": false,
-      "level": ""
+      "level": "Native or bilingual proficiency"
     },
     {
       "name": "English",
       "cv": false,
-      "level": ""
+      "level": "Professional working proficiency"
     }
   ]
 }

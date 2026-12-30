@@ -2,12 +2,13 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { LENS, clamp, ease, lerp, measureChapters, readChapters } from './chapters.js';
 import { blockFragment, blockVertex, shadowFragment, shadowVertex } from './shaders.js';
-import { FLOATS_PER_BLOCK, scatter } from './shapes.js';
+import { FLOATS_PER_BLOCK } from './shapes.js';
 
 const WIDE_SCREEN = 1000; // also in global.css
-const OPENING_SECONDS = 2.8;
+const OPENING_SECONDS = 2.6;
 const AWAKE_MS = 20000; // everything keeps moving this long after the last scroll or pointer move, then rests
 const SLOWDOWN_MS = 1500;
+const FLIGHT = 1.2; // how far blocks stray between two shapes
 const SHADOW_SIZE = 1024;
 // From best to lightest. A slow graphics card moves down this list by itself.
 const QUALITY = [
@@ -109,7 +110,7 @@ export function startWorld() {
 
     // One shape per frame, so that the page keeps responding.
     const shapes = [];
-    for (const chapter of [{ build: () => scatter(count) }, ...chapters]) {
+    for (const chapter of chapters) {
       await nextFrame();
       if (stopped) return;
       shapes.push(await chapter.build({ wide: window.innerWidth >= WIDE_SCREEN }));
@@ -223,14 +224,11 @@ function runScene({ gl, canvas, root, blocks, shadows, chapters, shapes, count, 
 
   /** Which two shapes, and how far between them. */
   function findMoment(scroll) {
-    if (opening.share < 1 && scroll < chapters[0].end * 0.5) {
-      return { journey: 0, from: chapters[0], to: chapters[0], mix: opening.share, opening: true };
-    }
     const next = chapters.findIndex((chapter) => chapter.start > scroll);
     const current = next === -1 ? chapters.length - 1 : Math.max(0, next - 1);
-    if (current === chapters.length - 1) return { journey: current, from: chapters[current - 1], to: chapters[current], mix: 1 };
+    if (current === chapters.length - 1) return { journey: current - 1, from: chapters[current - 1], to: chapters[current], mix: 1 };
     const [from, to] = [chapters[current], chapters[current + 1]];
-    return { journey: current + 1, from, to, mix: clamp((scroll - from.end) / (to.start - from.end)) };
+    return { journey: current, from, to, mix: clamp((scroll - from.end) / (to.start - from.end)) };
   }
 
   const poseAt = (chapter, scroll) =>
@@ -240,6 +238,7 @@ function runScene({ gl, canvas, root, blocks, shadows, chapters, shapes, count, 
       left: clamp(chapter.end - scroll, 0, Infinity),
       scroll,
       view,
+      opened: opening.share,
     });
 
   function setShape(at, name, pose) {
@@ -255,6 +254,8 @@ function runScene({ gl, canvas, root, blocks, shadows, chapters, shapes, count, 
     gl.uniform3f(at(`${name}.stretch`), ...pose.stretch);
     gl.uniform3f(at(`${name}.size`), ...(Array.isArray(pose.size) ? pose.size : [pose.size, pose.size, pose.size]));
     gl.uniform1f(at(`${name}.wave`), pose.wave);
+    gl.uniform1f(at(`${name}.curl`), pose.curl);
+    gl.uniform1f(at(`${name}.twist`), pose.twist);
   }
 
   function drawPass({ program, at }, moment, from, to) {
@@ -262,7 +263,7 @@ function runScene({ gl, canvas, root, blocks, shadows, chapters, shapes, count, 
     setShape(at, 'uA', from);
     setShape(at, 'uB', to);
     gl.uniform1f(at('uMix'), moment.mix);
-    gl.uniform1f(at('uFlight'), moment.opening ? 1.2 : 2.6);
+    gl.uniform1f(at('uFlight'), FLIGHT);
     gl.uniform1f(at('uTime'), clock);
     gl.uniform2f(at('uLens'), LENS * view.aspect, LENS);
     gl.uniform1f(at('uShift'), lerp(from.shift, to.shift, ease(moment.mix)));
@@ -300,7 +301,7 @@ function runScene({ gl, canvas, root, blocks, shadows, chapters, shapes, count, 
 
     const moment = findMoment(scroll);
     const to = poseAt(moment.to, scroll);
-    const from = moment.opening ? { ...to, x: 0, y: 0, z: 0, yaw: 0.5, pitch: 0, stretch: [1, 1, 1] } : poseAt(moment.from, scroll);
+    const from = poseAt(moment.from, scroll);
     for (const chapter of chapters) {
       if (!chapter.image) continue;
       const pose = chapter === moment.from && moment.mix < 0.01 ? from : chapter === moment.to && moment.mix > 0.99 ? to : null;

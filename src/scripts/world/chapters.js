@@ -1,4 +1,4 @@
-import { ROAD_LENGTH, engine, letters, mosaic, road, roadBend, sea, signDistance } from './shapes.js';
+import { ROAD_LENGTH, letters, mosaic, ribbon, road, roadBend, sea, signDistance } from './shapes.js';
 
 export const LENS = 0.42; // half the view's height at distance 1 (about a 46 degree lens)
 
@@ -11,13 +11,13 @@ export const ease = (value) => {
 
 const pageTop = (element) => element.getBoundingClientRect().top + window.scrollY;
 
-const RESTING = { x: 0, y: 0, z: -10, yaw: 0, pitch: 0, stretch: [1, 1, 1], size: 1, wave: 0, plain: 0, shift: 0, fog: 0.035, strength: 1 };
+const RESTING = { x: 0, y: 0, z: -10, yaw: 0, pitch: 0, stretch: [1, 1, 1], size: 1, wave: 0, curl: 0, twist: 0, plain: 0, shift: 0, fog: 0.035, strength: 1 };
 
 /**
  * The story: which shape the blocks take at which part of the page.
  *   build()      the blocks
  *   range(view)  scroll positions between which the shape is complete
- *   pose(at)     where it is. at = { share: 0..1 of the range, since, left: pixels, scroll, view }
+ *   pose(at)     where it is. at = { share: 0..1 of the range, since, left: pixels, scroll, view, opened: 0..1 }
  * Between two ranges the blocks travel from one shape to the next.
  */
 export function readChapters(count) {
@@ -26,20 +26,20 @@ export function readChapters(count) {
 
   const hero = find('.hero');
   chapters.push({
-    build: () => engine(count),
+    build: () => ribbon(count),
     range: ({ height }) => [0, Math.max(1, pageTop(hero) + hero.offsetHeight - height)],
-    // Seen from the side at first; then it turns to face us, comes apart, and we fly through it.
-    pose({ share, view }) {
-      const face = ease(share / 0.45);
-      const enter = clamp((share - 0.12) / 0.88) ** 1.7;
-      const start = view.wide ? { x: 1.15 + view.aspect * 1.6, y: -0.1, z: -10.4, yaw: -0.62, pitch: 0.2 } : { x: 0.4, y: -4.7, z: -17.5, yaw: -0.5, pitch: 0.42 };
+    // A straight row of slats rolls up into a twisted ring. Scrolling turns it to face us and brings it closer.
+    pose({ share, view, opened }) {
+      const face = ease(share / 0.6);
+      const start = view.wide ? { x: 0.7 + view.aspect * 1.8, y: 0, z: -10.6, yaw: -0.5, pitch: 0.24 } : { x: 0.5, y: -3.3, z: -14.5, yaw: -0.45, pitch: 0.4 };
       return {
         x: lerp(start.x, 0, face),
         y: lerp(start.y, 0, face),
-        z: lerp(start.z, 7, enter),
+        z: lerp(start.z, view.wide ? -6.4 : -9, ease(share)),
         yaw: lerp(start.yaw, 0, face),
         pitch: lerp(start.pitch, 0, face),
-        stretch: [1, 1, 1 + ease(share / 0.7) * 1.9],
+        curl: lerp(0.02, 1, opened),
+        twist: 1.5 * opened,
       };
     },
   });
@@ -101,8 +101,8 @@ export function readChapters(count) {
     let stops = [];
     chapters.push({
       build: () => road(count, stations.map((station) => station.dataset.year)),
-      range({ height }) {
-        const start = pageTop(section) - height * 0.2;
+      range({ height, wide }) {
+        const start = pageTop(section) - height * (wide ? 0.45 : 0.2);
         const end = pageTop(section) + section.offsetHeight - height * 0.8;
         // The sign of a stop is right ahead while the top of its text is being read.
         stops = [[start, 0]];

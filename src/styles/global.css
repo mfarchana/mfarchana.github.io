@@ -309,10 +309,14 @@ a:hover {
 }
 
 .headline {
-  max-width: 40ch;
+  max-width: 46ch;
   margin-top: 20px;
   font-size: clamp(1.125rem, 1rem + 0.7vw, 1.5rem);
   line-height: 1.4;
+}
+
+.headline span {
+  display: inline-block;
 }
 
 .actions {
@@ -999,7 +1003,7 @@ a:hover {
 }
 
 .world .hero {
-  height: 260svh;
+  height: 210svh;
 }
 
 .world .hero-copy {

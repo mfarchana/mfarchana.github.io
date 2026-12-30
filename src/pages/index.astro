@@ -75,7 +75,9 @@ const schema = {
     <section id="top" class="hero" data-tone="dark">
       <div class="wrap hero-copy">
         <h1>{profile.name.split(' ').map((word) => <Fragment><span class="name-word">{word}</span>{' '}</Fragment>)}</h1>
-        <p class="headline">{profile.headline}</p>
+        <p class="headline">
+          {profile.headline.split(/(?<= \|) /).map((part) => <Fragment><span>{part}</span>{' '}</Fragment>)}
+        </p>
         <div class="actions">
           <a class="button" href={cvUrl} download>Download CV</a>
           {profile.email && <a class="button button-outline" href={`mailto:${profile.email}`}>Email me</a>}
