@@ -1,0 +1,37 @@
+---
+import { getImage } from 'astro:assets';
+import { findImage } from '../lib/images.js';
+import { formatDate } from '../lib/resume.js';
+
+const { certifications } = Astro.props;
+const rows = await Promise.all(
+  certifications.map(async (certification) => {
+    const image = findImage(certification.image);
+    // The scan is only downloaded when someone opens it.
+    const scan = image && (await getImage({ src: image, width: Math.min(image.width, 1600), format: 'webp' }));
+    return { ...certification, link: certification.url || scan?.src };
+  }),
+);
+---
+
+<section id="certifications" class="section section-tint">
+  <div class="wrap">
+    <h2>Certifications</h2>
+    <ul class="certifications">
+      {
+        rows.map((row) => (
+          <li>
+            <span class="period">{formatDate(row.date)}</span>
+            <span class="certification-name">
+              {row.name}
+              {row.issuer && <span class="organization">{row.issuer}</span>}
+            </span>
+            {row.link && (
+              <a href={row.link} aria-label={`View certificate: ${row.name}`}>View</a>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

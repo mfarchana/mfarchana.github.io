@@ -1,0 +1,69 @@
+---
+import { Image } from 'astro:assets';
+import { findImage } from '../lib/images.js';
+import { formatRange, joinParts } from '../lib/resume.js';
+
+const { jobs } = Astro.props;
+const featured = jobs.filter((job) => job.featured);
+const earlier = jobs.filter((job) => !job.featured);
+const period = (job) => formatRange(job.start, job.end, job.current);
+---
+
+<section id="experience" class="section">
+  <div class="wrap">
+    <h2>Experience</h2>
+
+    {
+      featured.length > 0 && (
+        <ol class="chapters">
+          {featured.map((job) => {
+            const image = findImage(job.image);
+            return (
+              <li class="chapter">
+                <div class="chapter-side">
+                  <p class="period">{period(job)}</p>
+                  {image && (
+                    <Image src={image} alt="" widths={[260, 520]} sizes="260px" class="chapter-image" />
+                  )}
+                </div>
+                <div class="chapter-main">
+                  <h3>{job.role}</h3>
+                  <p class="organization">{joinParts(job.company, job.type, job.location)}</p>
+                  {job.summary && <p>{job.summary}</p>}
+                  <ul class="bullets">
+                    {job.bullets.map((bullet) => <li>{bullet}</li>)}
+                  </ul>
+                  {job.tech.length > 0 && (
+                    <ul class="tags" aria-label="Technologies">
+                      {job.tech.map((item) => <li>{item}</li>)}
+                    </ul>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      )
+    }
+
+    {
+      earlier.length > 0 && (
+        <>
+          {featured.length > 0 && <h3 class="subheading">Earlier roles</h3>}
+          <ol class="roles">
+            {earlier.map((job) => (
+              <li class="role">
+                <p class="period">{period(job)}</p>
+                <div>
+                  <h4>{job.role}</h4>
+                  <p class="organization">{joinParts(job.company, job.type, job.location)}</p>
+                  {[job.summary, ...job.bullets].filter(Boolean).map((text) => <p>{text}</p>)}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </>
+      )
+    }
+  </div>
+</section>

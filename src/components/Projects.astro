@@ -1,0 +1,32 @@
+---
+import { Image } from 'astro:assets';
+import { findImage } from '../lib/images.js';
+import { formatDate } from '../lib/resume.js';
+
+const { projects } = Astro.props;
+---
+
+<section id="projects" class="section">
+  <div class="wrap">
+    <h2>Projects and awards</h2>
+    <ul class="projects">
+      {
+        projects.map((project) => {
+          const image = findImage(project.image);
+          return (
+            <li class="project">
+              {image && (
+                <Image src={image} alt="" widths={[320, 640]} sizes="(max-width: 640px) 90vw, 320px" />
+              )}
+              <h3>{project.title}</h3>
+              <p class="organization">
+                {[project.organization, formatDate(project.date)].filter(Boolean).join(' · ')}
+              </p>
+              {project.description && <p>{project.description}</p>}
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</section>

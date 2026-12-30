@@ -1,0 +1,36 @@
+---
+// Hero artwork: scattered dots (manual work) settle into a regular grid (automated work).
+// Drawn once at build time from a fixed seed, so it needs no JavaScript.
+const { columns, rows, class: className } = Astro.props;
+const GAP = 20;
+const SHADES = 6;
+const width = columns * GAP;
+const height = rows * GAP;
+
+let seed = 7;
+function random() {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+}
+
+const paths = Array.from({ length: SHADES }, () => '');
+for (let column = 0; column < columns; column++) {
+  const progress = column / (columns - 1);
+  const disorder = Math.max(0, 1 - progress / 0.7) ** 1.4;
+  for (let row = 0; row < rows; row++) {
+    const x = (column + 0.5) * GAP + (random() - 0.5) * GAP * 9 * disorder;
+    const y = (row + 0.5) * GAP + (random() - 0.5) * GAP * 9 * disorder;
+    const inside = x > 3 && x < width - 3 && y > 3 && y < height - 3;
+    const shade = Math.min(SHADES - 1, Math.floor((1 - disorder) * SHADES));
+    if (inside) paths[shade] += `M${x.toFixed(1)} ${y.toFixed(1)}h0`;
+  }
+}
+---
+
+<svg class:list={['dot-field', className]} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+  {
+    paths.map((path, shade) => (
+      <path d={path} style={`--order: ${Math.round((shade / (SHADES - 1)) * 100)}%`} />
+    ))
+  }
+</svg>

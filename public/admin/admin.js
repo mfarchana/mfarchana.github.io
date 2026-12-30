@@ -1,0 +1,1108 @@
+'use strict';
+
+/*
+ * Portfolio admin.
+ * Edits data/resume.json (profile, experience, skills, …), keeps a draft in this
+ * browser, publishes the file to GitHub, and generates an ATS-friendly CV.
+ * All data is rendered with DOM text nodes, never as HTML.
+ */
+(() => {
+  const DATA_URL = '../data/resume.json';
+
+  const STORE = {
+    draft: 'portfolioAdmin.draft',
+    priv: 'portfolioAdmin.private',
+    github: 'portfolioAdmin.github',
+    published: 'portfolioAdmin.lastPublished',
+    token: 'portfolioAdmin.token',
+  };
+
+  const GITHUB_DEFAULTS = {
+    owner: 'mfarchana',
+    repo: 'mfarchana.github.io',
+    branch: 'master',
+    path: 'data/resume.json',
+  };
+
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const DATE_PATTERN = '\\d{4}(-(0[1-9]|1[0-2]))?';
+  const DATE_HINT = 'Use YYYY-MM, or the year alone.';
+  const WEBSITE_ONLY = 'Used by the website only.';
+  const IMAGE_HINT = `${WEBSITE_ONLY} The path of a file in the repository's static folder, for example static/photo.jpg.`;
+
+  // ---------- data schema ----------
+
+  const PROFILE_FIELDS = [
+    { key: 'name', label: 'Full name' },
+    { key: 'headline', label: 'Headline', hint: 'Shown under your name on the CV.' },
+    { key: 'location', label: 'Location' },
+    { key: 'email', label: 'Email', inputType: 'email' },
+    { key: 'website', label: 'Website', inputType: 'url' },
+    { key: 'linkedin', label: 'LinkedIn URL', inputType: 'url' },
+    { key: 'github', label: 'GitHub URL', inputType: 'url' },
+    { key: 'photo', label: 'Photo path', hint: `${WEBSITE_ONLY} The ATS CV never includes a photo.` },
+  ];
+
+  const INCLUDE_IN_CV = { key: 'cv', label: 'Include in ATS CV', type: 'checkbox', fallback: true };
+
+  const LISTS = {
+    highlights: {
+      noun: 'key number',
+      fields: [
+        { key: 'value', label: 'Number', hint: 'For example 4+ years or USD 98,233.' },
+        { key: 'label', label: 'What it measures' },
+      ],
+      title: (item) => item.value,
+      sub: (item) => item.label,
+    },
+    socials: {
+      noun: 'social link',
+      fields: [
+        { key: 'label', label: 'Label' },
+        { key: 'url', label: 'URL', inputType: 'url' },
+      ],
+      title: (item) => item.label,
+      sub: (item) => item.url,
+    },
+    skills: {
+      noun: 'skill group',
+      fields: [
+        { key: 'category', label: 'Category' },
+        { key: 'items', label: 'Skills', type: 'tags', wide: true, hint: 'Separate skills with commas.' },
+      ],
+      title: (item) => item.category,
+      sub: (item) => item.items.join(', '),
+    },
+    experience: {
+      noun: 'experience',
+      addAtTop: true,
+      fields: [
+        { key: 'role', label: 'Job title' },
+        { key: 'company', label: 'Company' },
+        { key: 'type', label: 'Employment type', hint: 'For example Full-time, Contract, Internship or Freelance.' },
+        { key: 'location', label: 'Location' },
+        { key: 'start', label: 'Start', date: true },
+        { key: 'end', label: 'End', date: true },
+        { key: 'current', label: 'I currently work here', type: 'checkbox' },
+        INCLUDE_IN_CV,
+        { key: 'featured', label: 'Show as a large entry on the website', type: 'checkbox' },
+        {
+          key: 'summary',
+          label: 'Short description',
+          type: 'textarea',
+          wide: true,
+          hint: 'Optional. One or two sentences shown above the achievements.',
+        },
+        {
+          key: 'bullets',
+          label: 'Achievements',
+          type: 'lines',
+          wide: true,
+          hint: 'One per line. Start with an action verb and add a number where you have one.',
+        },
+        { key: 'tech', label: 'Technologies', type: 'tags', wide: true, hint: `${WEBSITE_ONLY} Separate with commas.` },
+        { key: 'image', label: 'Image path', wide: true, hint: IMAGE_HINT },
+      ],
+      title: (item) => item.role,
+      sub: (item) => [item.company, formatRange(item.start, item.end, item.current)].filter(Boolean).join(' · '),
+    },
+    education: {
+      noun: 'education',
+      addAtTop: true,
+      fields: [
+        { key: 'degree', label: 'Degree' },
+        { key: 'school', label: 'School' },
+        { key: 'location', label: 'Location' },
+        INCLUDE_IN_CV,
+        { key: 'start', label: 'Start', date: true },
+        { key: 'end', label: 'End or graduation', date: true },
+        { key: 'details', label: 'Details', type: 'lines', wide: true, hint: 'One per line, for example honors or GPA.' },
+      ],
+      title: (item) => item.degree,
+      sub: (item) => [item.school, formatRange(item.start, item.end, false)].filter(Boolean).join(' · '),
+    },
+    certifications: {
+      noun: 'certification',
+      addAtTop: true,
+      fields: [
+        { key: 'name', label: 'Certification name' },
+        { key: 'issuer', label: 'Issuer' },
+        { key: 'date', label: 'Date', date: true },
+        INCLUDE_IN_CV,
+        { key: 'url', label: 'Credential URL', inputType: 'url', wide: true },
+        { key: 'image', label: 'Image path', wide: true, hint: IMAGE_HINT },
+      ],
+      title: (item) => item.name,
+      sub: (item) => [item.issuer, formatDate(item.date)].filter(Boolean).join(' · '),
+    },
+    achievements: {
+      noun: 'project or achievement',
+      addAtTop: true,
+      fields: [
+        { key: 'title', label: 'Title' },
+        { key: 'organization', label: 'Organization' },
+        { key: 'date', label: 'Date', date: true },
+        INCLUDE_IN_CV,
+        { key: 'description', label: 'Description', type: 'textarea', wide: true },
+        { key: 'image', label: 'Image path', wide: true, hint: IMAGE_HINT },
+      ],
+      title: (item) => item.title,
+      sub: (item) => [item.organization, formatDate(item.date)].filter(Boolean).join(' · '),
+    },
+    languages: {
+      noun: 'language',
+      fields: [
+        { key: 'name', label: 'Language' },
+        { key: 'level', label: 'Level', hint: 'For example Native, Professional working proficiency, or a test score.' },
+      ],
+      title: (item) => item.name,
+      sub: (item) => item.level,
+    },
+  };
+
+  const SECTIONS = [
+    { id: 'profile', label: 'Profile' },
+    { id: 'summary', label: 'Summary & about' },
+    { id: 'skills', label: 'Skills', list: 'skills' },
+    { id: 'experience', label: 'Experience', list: 'experience' },
+    { id: 'education', label: 'Education', list: 'education' },
+    { id: 'certifications', label: 'Certifications', list: 'certifications' },
+    { id: 'achievements', label: 'Projects & achievements', list: 'achievements' },
+    { id: 'languages', label: 'Languages', list: 'languages' },
+    { id: 'cv', label: 'ATS CV', gap: true },
+    { id: 'publish', label: 'Publish & backup' },
+  ];
+
+  const LIST_LEADS = {
+    skills: 'Group your skills. Each group becomes one line of the Core Skills section.',
+    experience:
+      'Newest first. Untick “Include in ATS CV” to keep an entry on the website but leave it off the CV.',
+    education: 'Degrees and formal education.',
+    certifications: 'Add the issuer and year so recruiters can verify each one.',
+    achievements: 'Side projects, competitions and awards.',
+    languages: 'Spoken languages and your level in each.',
+  };
+
+  const state = {
+    data: null,
+    live: null, // serialized copy of the data file as served by the site
+    loadError: false,
+    priv: { phone: '' },
+    github: { ...GITHUB_DEFAULTS },
+    section: 'profile',
+    focusItem: null,
+  };
+
+  const openItems = new WeakSet();
+  const itemElements = new WeakMap();
+  let fieldCounter = 0;
+  let saveTimer = 0;
+
+  // ---------- small helpers ----------
+
+  const $ = (selector) => document.querySelector(selector);
+
+  function h(tag, props, ...children) {
+    const element = document.createElement(tag);
+    for (const [key, value] of Object.entries(props || {})) {
+      if (value === false || value === null || value === undefined) continue;
+      if (key.startsWith('on')) {
+        element.addEventListener(key.slice(2), value);
+      } else if (key === 'class') {
+        element.className = value;
+      } else if (key in element) {
+        element[key] = value;
+      } else {
+        element.setAttribute(key, value === true ? '' : value);
+      }
+    }
+    element.append(...children.flat().filter((child) => child !== null && child !== undefined && child !== false));
+    return element;
+  }
+
+  const storage = {
+    read(area, key) {
+      try {
+        return area.getItem(key);
+      } catch {
+        return null;
+      }
+    },
+    write(area, key, value) {
+      try {
+        area.setItem(key, value);
+      } catch {
+        // Storage can be unavailable (private mode, quota). The editor still works for this visit.
+      }
+    },
+    remove(area, key) {
+      try {
+        area.removeItem(key);
+      } catch {
+        // Nothing to remove.
+      }
+    },
+    readJson(key) {
+      const raw = storage.read(localStorage, key);
+      if (!raw) return null;
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    },
+  };
+
+  const toText = (value) => (typeof value === 'string' ? value : value === null || value === undefined ? '' : String(value));
+  const toArray = (value) => (Array.isArray(value) ? value : []);
+  const toTextList = (value) =>
+    toArray(value)
+      .map((entry) => toText(entry).trim())
+      .filter(Boolean);
+  const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
+  function formatDate(value) {
+    const text = toText(value).trim();
+    const match = /^(\d{4})(?:-(\d{1,2}))?$/.exec(text);
+    if (!match) return text;
+    const month = match[2] ? MONTHS[Number(match[2]) - 1] : '';
+    return month ? `${month} ${match[1]}` : match[1];
+  }
+
+  function formatRange(start, end, current) {
+    const from = formatDate(start);
+    const to = current ? 'Present' : formatDate(end);
+    if (!from) return to;
+    if (!to || to === from) return from;
+    return `${from} – ${to}`;
+  }
+
+  const bareUrl = (url) =>
+    toText(url)
+      .trim()
+      .replace(/^https?:\/\//i, '')
+      .replace(/^www\./i, '')
+      .replace(/\/+$/, '');
+
+  const today = () => new Date().toISOString().slice(0, 10);
+
+  // ---------- model ----------
+
+  function normalizeFields(raw, fields) {
+    const source = isObject(raw) ? raw : {};
+    const result = {};
+    for (const field of fields) {
+      const value = source[field.key];
+      if (field.type === 'checkbox') {
+        result[field.key] = typeof value === 'boolean' ? value : Boolean(field.fallback);
+      } else if (field.type === 'lines' || field.type === 'tags') {
+        result[field.key] = toTextList(value);
+      } else {
+        result[field.key] = toText(value);
+      }
+    }
+    return result;
+  }
+
+  const normalizeList = (raw, listName) =>
+    toArray(raw).map((item) => normalizeFields(item, LISTS[listName].fields));
+
+  /** Coerces any parsed JSON into the shape the editor expects, dropping unknown keys. */
+  function normalize(raw) {
+    const source = isObject(raw) ? raw : {};
+    const profile = normalizeFields(source.profile, PROFILE_FIELDS);
+    profile.socials = normalizeList(isObject(source.profile) ? source.profile.socials : [], 'socials');
+    return {
+      meta: { version: 1, updatedAt: toText(isObject(source.meta) ? source.meta.updatedAt : '') },
+      profile,
+      summary: toText(source.summary),
+      highlights: normalizeList(source.highlights, 'highlights'),
+      about: toTextList(source.about),
+      skills: normalizeList(source.skills, 'skills'),
+      experience: normalizeList(source.experience, 'experience'),
+      education: normalizeList(source.education, 'education'),
+      certifications: normalizeList(source.certifications, 'certifications'),
+      achievements: normalizeList(source.achievements, 'achievements'),
+      languages: normalizeList(source.languages, 'languages'),
+    };
+  }
+
+  const serialize = (data) => `${JSON.stringify(data, null, 2)}\n`;
+
+  function syncStatus() {
+    const current = serialize(state.data);
+    if (state.live !== null && current === state.live) return 'live';
+    if (current === storage.read(localStorage, STORE.published)) return 'published';
+    return 'draft';
+  }
+
+  function saveDraft() {
+    const current = serialize(state.data);
+    if (current === state.live) {
+      storage.remove(localStorage, STORE.draft);
+    } else {
+      storage.write(localStorage, STORE.draft, current);
+    }
+    updateStatus();
+  }
+
+  /** Call after every edit. Pass rerender when the structure of the page changed. */
+  function changed(rerender = false) {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveDraft, 250);
+    if (rerender) renderSection();
+  }
+
+  // ---------- form controls ----------
+
+  function parseFieldValue(type, text) {
+    if (type === 'lines') return text.split('\n').map((line) => line.trim()).filter(Boolean);
+    if (type === 'tags') return text.split(',').map((tag) => tag.trim()).filter(Boolean);
+    return text;
+  }
+
+  function displayFieldValue(type, value) {
+    if (type === 'lines') return value.join('\n');
+    if (type === 'tags') return value.join(', ');
+    return value;
+  }
+
+  /** Builds one labelled control bound to target[field.key]. */
+  function renderField(target, field, onEdit) {
+    const id = `field-${++fieldCounter}`;
+    const type = field.type || 'text';
+
+    if (type === 'checkbox') {
+      const checkbox = h('input', { id, type: 'checkbox', checked: Boolean(target[field.key]) });
+      checkbox.addEventListener('change', () => {
+        target[field.key] = checkbox.checked;
+        onEdit();
+      });
+      return { input: checkbox, element: h('div', { class: 'field field-check' }, checkbox, h('label', { for: id }, field.label)) };
+    }
+
+    const hintText = field.hint || (field.date ? DATE_HINT : '');
+    const hintId = hintText ? `${id}-hint` : null;
+    const isMultiline = type === 'textarea' || type === 'lines';
+    const input = isMultiline
+      ? h('textarea', { id, rows: type === 'lines' ? 6 : 4 })
+      : h('input', { id, type: field.inputType || 'text', autocomplete: 'off', placeholder: field.date ? 'YYYY-MM' : ' ' });
+
+    input.value = displayFieldValue(type, target[field.key]);
+    if (field.date) input.pattern = DATE_PATTERN;
+    if (hintId) input.setAttribute('aria-describedby', hintId);
+    input.addEventListener('input', () => {
+      target[field.key] = parseFieldValue(type, input.value);
+      onEdit();
+    });
+
+    const element = h(
+      'div',
+      { class: field.wide ? 'field field-wide' : 'field' },
+      h('label', { for: id }, field.label),
+      input,
+      hintText && h('p', { class: 'hint', id: hintId }, hintText),
+    );
+    return { input, element };
+  }
+
+  function renderFields(target, fields, onEdit) {
+    const controls = {};
+    const grid = h('div', { class: 'fields' });
+    for (const field of fields) {
+      const control = renderField(target, field, onEdit);
+      controls[field.key] = control.input;
+      grid.append(control.element);
+    }
+    return { grid, controls };
+  }
+
+  /** A delete button that asks for a second click instead of opening a dialog. */
+  function confirmButton(label, confirmLabel, onConfirm) {
+    let armed = false;
+    let timer = 0;
+    const button = h('button', { type: 'button', class: 'btn btn-small btn-danger' }, label);
+    button.addEventListener('click', () => {
+      if (armed) {
+        clearTimeout(timer);
+        onConfirm();
+        return;
+      }
+      armed = true;
+      button.textContent = confirmLabel;
+      timer = setTimeout(() => {
+        armed = false;
+        button.textContent = label;
+      }, 4000);
+    });
+    return button;
+  }
+
+  // ---------- list editor ----------
+
+  function renderListItem(items, index, schema) {
+    const item = items[index];
+    const title = h('span', { class: 'item-title' });
+    const sub = h('span', { class: 'item-sub' });
+    const badge = h('span', { class: 'badge' }, 'Not in CV');
+
+    const refreshSummary = () => {
+      title.textContent = schema.title(item) || `New ${schema.noun}`;
+      sub.textContent = schema.sub(item) || '';
+      badge.hidden = !('cv' in item) || item.cv;
+    };
+
+    const { grid, controls } = renderFields(item, schema.fields, () => {
+      refreshSummary();
+      if (controls.current && controls.end) controls.end.disabled = item.current;
+      changed();
+    });
+    if (controls.current && controls.end) controls.end.disabled = item.current;
+
+    const move = (offset) => {
+      const target = index + offset;
+      if (target < 0 || target >= items.length) return;
+      [items[index], items[target]] = [items[target], items[index]];
+      state.focusItem = item;
+      changed(true);
+    };
+
+    const actions = h(
+      'div',
+      { class: 'actions actions-end' },
+      h('button', { type: 'button', class: 'btn btn-small', disabled: index === 0, onclick: () => move(-1) }, 'Move up'),
+      h(
+        'button',
+        { type: 'button', class: 'btn btn-small', disabled: index === items.length - 1, onclick: () => move(1) },
+        'Move down',
+      ),
+      confirmButton('Delete', 'Click again to delete', () => {
+        items.splice(index, 1);
+        changed(true);
+      }),
+    );
+
+    const details = h(
+      'details',
+      { class: 'item', open: openItems.has(item) },
+      h('summary', null, title, sub, badge),
+      h('div', { class: 'item-body' }, grid, actions),
+    );
+    details.addEventListener('toggle', () => {
+      if (details.open) openItems.add(item);
+      else openItems.delete(item);
+    });
+
+    refreshSummary();
+    itemElements.set(item, details);
+    return details;
+  }
+
+  function renderList(items, listName) {
+    const schema = LISTS[listName];
+    const addButton = h(
+      'button',
+      {
+        type: 'button',
+        class: 'btn btn-primary',
+        onclick: () => {
+          const item = normalizeFields({}, schema.fields);
+          if (schema.addAtTop) items.unshift(item);
+          else items.push(item);
+          openItems.add(item);
+          state.focusItem = item;
+          changed(true);
+        },
+      },
+      `Add ${schema.noun}`,
+    );
+
+    const list = h('div', { class: 'list' });
+    if (items.length === 0) {
+      list.append(h('p', { class: 'empty' }, `Nothing here yet. Add your first ${schema.noun}.`));
+    }
+    items.forEach((_, index) => list.append(renderListItem(items, index, schema)));
+
+    return [h('div', { class: 'actions' }, addButton), list];
+  }
+
+  // ---------- sections ----------
+
+  const sectionHead = (title, lead) =>
+    h('header', { class: 'section-head' }, h('h1', null, title), lead && h('p', { class: 'lead' }, lead));
+
+  function renderProfile() {
+    const { grid } = renderFields(state.data.profile, PROFILE_FIELDS, () => changed());
+    return [
+      sectionHead('Profile', 'Your name and contact details. They head both the website and the CV.'),
+      h('div', { class: 'card' }, grid),
+      h('h2', { class: 'subhead' }, 'Social links'),
+      ...renderList(state.data.profile.socials, 'socials'),
+    ];
+  }
+
+  function renderSummary() {
+    const fields = [
+      {
+        key: 'summary',
+        label: 'Professional summary',
+        type: 'textarea',
+        wide: true,
+        hint: 'Three or four lines: your role, years of experience, core stack and strongest result.',
+      },
+      {
+        key: 'about',
+        label: 'About paragraphs',
+        type: 'lines',
+        wide: true,
+        hint: `${WEBSITE_ONLY} One paragraph per line.`,
+      },
+    ];
+    const { grid } = renderFields(state.data, fields, () => changed());
+    return [
+      sectionHead('Summary & about', 'The summary opens your CV. The about text is the longer story on the website.'),
+      h('div', { class: 'card' }, grid),
+      h('h2', { class: 'subhead' }, 'Key numbers'),
+      h('p', { class: 'hint' }, `${WEBSITE_ONLY} They appear just below your name on the homepage.`),
+      ...renderList(state.data.highlights, 'highlights'),
+    ];
+  }
+
+  function renderListSection(section) {
+    return [sectionHead(section.label, LIST_LEADS[section.list]), ...renderList(state.data[section.list], section.list)];
+  }
+
+  // ---------- ATS CV ----------
+
+  /** One plain structure that feeds both the printable sheet and the text export. */
+  function buildCv() {
+    const { data, priv } = state;
+    const profile = data.profile;
+    const onCv = (list) => list.filter((item) => item.cv);
+    const joinOrg = (...parts) => parts.filter(Boolean).join(' | ');
+
+    const sections = [];
+    if (data.summary.trim()) {
+      sections.push({ title: 'Professional Summary', paragraphs: [data.summary.trim()] });
+    }
+
+    const skills = data.skills.filter((group) => group.items.length > 0);
+    if (skills.length > 0) {
+      sections.push({
+        title: 'Core Skills',
+        labelled: skills.map((group) => ({ label: group.category, text: group.items.join(', ') })),
+      });
+    }
+
+    const experience = onCv(data.experience);
+    if (experience.length > 0) {
+      sections.push({
+        title: 'Work Experience',
+        entries: experience.map((job) => ({
+          title: job.role,
+          date: formatRange(job.start, job.end, job.current),
+          org: joinOrg(job.company, job.type, job.location),
+          paragraphs: job.summary.trim() ? [job.summary.trim()] : [],
+          bullets: job.bullets,
+        })),
+      });
+    }
+
+    const education = onCv(data.education);
+    if (education.length > 0) {
+      sections.push({
+        title: 'Education',
+        entries: education.map((school) => ({
+          title: school.degree,
+          date: formatRange(school.start, school.end, false),
+          org: joinOrg(school.school, school.location),
+          paragraphs: [],
+          bullets: school.details,
+        })),
+      });
+    }
+
+    const certifications = onCv(data.certifications);
+    if (certifications.length > 0) {
+      sections.push({
+        title: 'Certifications',
+        bullets: certifications.map((cert) => {
+          const date = formatDate(cert.date);
+          return [cert.name, cert.issuer].filter(Boolean).join(', ') + (date ? ` (${date})` : '');
+        }),
+      });
+    }
+
+    const achievements = onCv(data.achievements);
+    if (achievements.length > 0) {
+      sections.push({
+        title: 'Projects & Achievements',
+        entries: achievements.map((entry) => ({
+          title: entry.title,
+          date: formatDate(entry.date),
+          org: entry.organization,
+          paragraphs: entry.description.trim() ? [entry.description.trim()] : [],
+          bullets: [],
+        })),
+      });
+    }
+
+    const languages = data.languages.filter((language) => language.name.trim());
+    if (languages.length > 0) {
+      sections.push({
+        title: 'Languages',
+        paragraphs: [
+          languages.map((language) => (language.level ? `${language.name} (${language.level})` : language.name)).join(', '),
+        ],
+      });
+    }
+
+    return {
+      name: profile.name,
+      headline: profile.headline,
+      contact: [
+        profile.location,
+        priv.phone.trim(),
+        profile.email,
+        bareUrl(profile.website),
+        bareUrl(profile.linkedin),
+        bareUrl(profile.github),
+      ].filter(Boolean),
+      sections,
+    };
+  }
+
+  const bulletList = (bullets) => h('ul', null, bullets.map((bullet) => h('li', null, bullet)));
+
+  function renderCvEntry(entry) {
+    return h(
+      'div',
+      { class: 'cv-entry' },
+      h('div', { class: 'cv-row' }, h('h3', null, entry.title), entry.date && h('span', { class: 'cv-date' }, entry.date)),
+      entry.org && h('p', { class: 'cv-org' }, entry.org),
+      entry.paragraphs.map((paragraph) => h('p', null, paragraph)),
+      entry.bullets.length > 0 && bulletList(entry.bullets),
+    );
+  }
+
+  function renderCvSheet(cv) {
+    return h(
+      'article',
+      { class: 'sheet' },
+      h(
+        'header',
+        null,
+        h('h1', null, cv.name || 'Your name'),
+        cv.headline && h('p', { class: 'cv-headline' }, cv.headline),
+        cv.contact.length > 0 && h('p', { class: 'cv-contact' }, cv.contact.join(' | ')),
+      ),
+      cv.sections.map((section) =>
+        h(
+          'section',
+          null,
+          h('h2', null, section.title),
+          (section.paragraphs || []).map((paragraph) => h('p', null, paragraph)),
+          (section.labelled || []).map((row) => h('p', null, h('strong', null, `${row.label}: `), row.text)),
+          (section.entries || []).map(renderCvEntry),
+          section.bullets && bulletList(section.bullets),
+        ),
+      ),
+    );
+  }
+
+  function cvToText(cv) {
+    const lines = [cv.name, cv.headline, cv.contact.join(' | ')].filter(Boolean);
+    for (const section of cv.sections) {
+      lines.push('', section.title.toUpperCase());
+      for (const paragraph of section.paragraphs || []) lines.push(paragraph);
+      for (const row of section.labelled || []) lines.push(`${row.label}: ${row.text}`);
+      for (const [index, entry] of (section.entries || []).entries()) {
+        if (index > 0) lines.push('');
+        lines.push([entry.title, entry.date].filter(Boolean).join(' | '));
+        if (entry.org) lines.push(entry.org);
+        lines.push(...entry.paragraphs);
+        lines.push(...entry.bullets.map((bullet) => `- ${bullet}`));
+      }
+      for (const bullet of section.bullets || []) lines.push(`- ${bullet}`);
+    }
+    return `${lines.join('\n')}\n`;
+  }
+
+  const cvFileName = () => `CV ${state.data.profile.name.trim() || 'resume'}`;
+
+  function downloadFile(name, text, mimeType) {
+    const url = URL.createObjectURL(new Blob([text], { type: mimeType }));
+    const link = h('a', { href: url, download: name });
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function renderCvSection() {
+    const sheetWrap = h('div', { class: 'sheet-wrap' }, renderCvSheet(buildCv()));
+    const feedback = h('p', { class: 'hint', role: 'status' });
+
+    const phone = renderField(
+      state.priv,
+      {
+        key: 'phone',
+        label: 'Phone number (private)',
+        hint: 'Kept in this browser only. It is never written to the data file or published to the website.',
+      },
+      () => {
+        storage.write(localStorage, STORE.priv, JSON.stringify(state.priv));
+        sheetWrap.replaceChildren(renderCvSheet(buildCv()));
+      },
+    );
+
+    const copyText = async () => {
+      try {
+        await navigator.clipboard.writeText(cvToText(buildCv()));
+        feedback.textContent = 'CV text copied.';
+      } catch {
+        feedback.textContent = 'Copying was blocked by the browser. Use “Download .txt” instead.';
+      }
+    };
+
+    return [
+      h(
+        'div',
+        { class: 'no-print' },
+        sectionHead(
+          'ATS CV',
+          'Built from your data: one column, standard headings, real text and no photo, so applicant tracking systems can read it.',
+        ),
+      ),
+      h(
+        'div',
+        { class: 'card no-print' },
+        h('div', { class: 'fields' }, phone.element),
+        h(
+          'div',
+          { class: 'actions' },
+          h('button', { type: 'button', class: 'btn btn-primary', onclick: () => window.print() }, 'Save as PDF'),
+          h(
+            'button',
+            {
+              type: 'button',
+              class: 'btn',
+              onclick: () => downloadFile(`${cvFileName()}.txt`, cvToText(buildCv()), 'text/plain;charset=utf-8'),
+            },
+            'Download .txt',
+          ),
+          h('button', { type: 'button', class: 'btn', onclick: copyText }, 'Copy text'),
+        ),
+        h(
+          'p',
+          { class: 'hint' },
+          'In the print dialog choose “Save as PDF” and turn off “Headers and footers”. Entries marked “Not in CV” are left out.',
+        ),
+        feedback,
+      ),
+      sheetWrap,
+    ];
+  }
+
+  // ---------- publish & backup ----------
+
+  const readToken = () => storage.read(sessionStorage, STORE.token) || storage.read(localStorage, STORE.token) || '';
+
+  function toBase64(text) {
+    const bytes = new TextEncoder().encode(text);
+    let binary = '';
+    for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+    }
+    return btoa(binary);
+  }
+
+  function githubErrorMessage(status) {
+    if (status === 401) return 'GitHub rejected the token. Check that you pasted all of it and that it has not expired.';
+    if (status === 403) return 'This token cannot write to the repository. It needs the “Contents: Read and write” permission.';
+    if (status === 404) return 'GitHub could not find that repository or branch, or the token has no access to it.';
+    if (status === 409 || status === 422) return 'The file changed on GitHub while you were editing. Publish again to retry.';
+    return `GitHub answered with an unexpected error (${status}). Try again in a moment.`;
+  }
+
+  async function publishToGithub(message) {
+    const { owner, repo, branch, path } = state.github;
+    const token = readToken();
+    if (!owner || !repo || !branch || !path) throw new Error('Fill in the repository owner, name, branch and file path first.');
+    if (!token) throw new Error('Paste your GitHub token first.');
+    if (!state.data.profile.name.trim()) throw new Error('Add your full name in Profile before publishing.');
+
+    const encodedPath = path.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+    const endpoint = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
+    const headers = {
+      Accept: 'application/vnd.github+json',
+      Authorization: `Bearer ${token}`,
+      'X-GitHub-Api-Version': '2022-11-28',
+    };
+
+    // GitHub needs the current file's sha to replace it.
+    const existing = await fetch(`${endpoint}?ref=${encodeURIComponent(branch)}`, { headers, cache: 'no-store' });
+    let sha;
+    if (existing.ok) {
+      sha = (await existing.json()).sha;
+    } else if (existing.status !== 404) {
+      throw new Error(githubErrorMessage(existing.status));
+    }
+
+    state.data.meta.updatedAt = today();
+    const content = serialize(state.data);
+    const body = { message: message.trim() || 'Update resume data', content: toBase64(content), branch };
+    if (sha) body.sha = sha;
+
+    const response = await fetch(endpoint, { method: 'PUT', headers, body: JSON.stringify(body) });
+    if (!response.ok) throw new Error(githubErrorMessage(response.status));
+
+    storage.write(localStorage, STORE.published, content);
+    saveDraft();
+  }
+
+  function renderPublishSection() {
+    const result = h('p', { class: 'notice', role: 'status' });
+    const showResult = (text, kind) => {
+      result.className = kind ? `notice notice-${kind}` : 'notice';
+      result.textContent = text;
+    };
+
+    // GitHub settings
+    const githubFields = [
+      { key: 'owner', label: 'Repository owner' },
+      { key: 'repo', label: 'Repository name' },
+      { key: 'branch', label: 'Branch' },
+      { key: 'path', label: 'Data file path' },
+    ];
+    const { grid: githubGrid } = renderFields(state.github, githubFields, () => {
+      storage.write(localStorage, STORE.github, JSON.stringify(state.github));
+    });
+
+    const remember = h('input', {
+      id: 'remember-token',
+      type: 'checkbox',
+      checked: Boolean(storage.read(localStorage, STORE.token)),
+    });
+    const tokenInput = h('input', { id: 'github-token', type: 'password', autocomplete: 'off', value: readToken() });
+    tokenInput.setAttribute('aria-describedby', 'github-token-hint');
+    const storeToken = () => {
+      const token = tokenInput.value.trim();
+      storage.remove(sessionStorage, STORE.token);
+      storage.remove(localStorage, STORE.token);
+      if (!token) return;
+      storage.write(sessionStorage, STORE.token, token);
+      if (remember.checked) storage.write(localStorage, STORE.token, token);
+    };
+    tokenInput.addEventListener('input', storeToken);
+    remember.addEventListener('change', storeToken);
+
+    const messageInput = h('input', { id: 'commit-message', type: 'text', value: 'Update resume data', autocomplete: 'off' });
+    const publishButton = h('button', { type: 'submit', class: 'btn btn-primary' }, 'Publish to GitHub');
+
+    const form = h(
+      'form',
+      { class: 'card' },
+      h('h2', { class: 'subhead' }, 'Publish to the live site'),
+      h(
+        'p',
+        { class: 'hint' },
+        'Publishing commits the data file to your GitHub repository. GitHub then rebuilds the homepage and the CV download, usually within a few minutes.',
+      ),
+      githubGrid,
+      h(
+        'div',
+        { class: 'fields' },
+        h(
+          'div',
+          { class: 'field field-wide' },
+          h('label', { for: 'github-token' }, 'GitHub token'),
+          tokenInput,
+          h(
+            'p',
+            { class: 'hint', id: 'github-token-hint' },
+            'Create a fine-grained personal access token in GitHub (Settings, Developer settings) that is limited to this one repository, with “Contents” set to “Read and write”. It stays in this browser and is sent only to api.github.com.',
+          ),
+        ),
+        h('div', { class: 'field field-check field-wide' }, remember, h('label', { for: 'remember-token' }, 'Remember the token on this device')),
+        h('div', { class: 'field field-wide' }, h('label', { for: 'commit-message' }, 'Change note'), messageInput),
+      ),
+      h('div', { class: 'actions' }, publishButton),
+      result,
+    );
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      publishButton.disabled = true;
+      showResult('Publishing…');
+      try {
+        await publishToGithub(messageInput.value);
+        showResult('Published. The live site updates in a few minutes.');
+      } catch (error) {
+        const offline = error instanceof TypeError;
+        showResult(offline ? 'Could not reach GitHub. Check your connection and try again.' : error.message, 'error');
+      } finally {
+        publishButton.disabled = false;
+      }
+    });
+
+    // Backup
+    const fileInput = h('input', { id: 'import-file', type: 'file', accept: 'application/json,.json', hidden: true });
+    fileInput.addEventListener('change', async () => {
+      const [file] = fileInput.files;
+      fileInput.value = '';
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!isObject(parsed)) throw new Error('not an object');
+        state.data = normalize(parsed);
+        changed(true);
+        // The section was re-rendered, so report the result on the new notice.
+        const notice = $('#backup-result');
+        if (notice) notice.textContent = `Imported ${file.name}. Review it, then publish.`;
+      } catch {
+        backupResult.className = 'notice notice-error';
+        backupResult.textContent = 'That file is not a valid resume data file. Choose a .json file exported from this page.';
+      }
+    });
+
+    const backupResult = h('p', { class: 'notice', id: 'backup-result', role: 'status' });
+    const canDiscard = state.live !== null && syncStatus() !== 'live';
+
+    const backup = h(
+      'div',
+      { class: 'card' },
+      h('h2', { class: 'subhead' }, 'Backup'),
+      h(
+        'p',
+        { class: 'hint' },
+        'Your edits are saved in this browser as you type. Export a copy before clearing browser data or switching devices.',
+      ),
+      h(
+        'div',
+        { class: 'actions' },
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'btn',
+            onclick: () => downloadFile('resume.json', serialize(state.data), 'application/json'),
+          },
+          'Export JSON',
+        ),
+        h('button', { type: 'button', class: 'btn', onclick: () => fileInput.click() }, 'Import JSON'),
+        fileInput,
+        canDiscard &&
+          confirmButton('Discard my changes', 'Click again to discard', () => {
+            state.data = normalize(JSON.parse(state.live));
+            storage.remove(localStorage, STORE.published);
+            changed(true);
+          }),
+      ),
+      backupResult,
+    );
+
+    return [
+      sectionHead(
+        'Publish & backup',
+        'This page is public, but it cannot change your site on its own. Only someone holding your GitHub token can publish.',
+      ),
+      form,
+      backup,
+    ];
+  }
+
+  // ---------- page chrome ----------
+
+  function updateStatus() {
+    const status = syncStatus();
+    const labels = {
+      live: 'In sync with the live data',
+      published: 'Published. The live site updates in a few minutes.',
+      draft: 'Unpublished changes, saved in this browser',
+    };
+    const element = $('#status');
+    element.className = `status status-${status}`;
+    element.textContent = labels[status];
+  }
+
+  function renderNav() {
+    const links = SECTIONS.map((section) =>
+      h(
+        'a',
+        {
+          href: `#${section.id}`,
+          class: section.gap ? 'nav-gap' : '',
+          'aria-current': section.id === state.section ? 'page' : null,
+        },
+        h('span', null, section.label),
+        section.list && h('span', { class: 'count' }, String(state.data[section.list].length)),
+      ),
+    );
+    $('#nav').replaceChildren(...links);
+  }
+
+  function renderSection() {
+    const section = SECTIONS.find((entry) => entry.id === state.section);
+    // Browsers use the page title as the PDF's title and suggested file name.
+    document.title = section.id === 'cv' ? cvFileName() : 'Portfolio admin';
+    let content;
+    if (section.id === 'profile') content = renderProfile();
+    else if (section.id === 'summary') content = renderSummary();
+    else if (section.id === 'cv') content = renderCvSection();
+    else if (section.id === 'publish') content = renderPublishSection();
+    else content = renderListSection(section);
+
+    const notices = [];
+    if (state.loadError) {
+      notices.push(
+        h(
+          'p',
+          { class: 'notice notice-warn no-print' },
+          'The live data file (data/resume.json) could not be loaded, so you are editing the copy saved in this browser. Open this page from your website or a local web server, not as a file.',
+        ),
+      );
+    }
+
+    $('#main').replaceChildren(...notices, ...content);
+    renderNav();
+
+    if (state.focusItem) {
+      const details = itemElements.get(state.focusItem);
+      state.focusItem = null;
+      if (details) details.querySelector('summary').focus();
+    }
+  }
+
+  function showSectionFromHash() {
+    const id = location.hash.slice(1);
+    state.section = SECTIONS.some((section) => section.id === id) ? id : 'profile';
+    renderSection();
+    window.scrollTo(0, 0);
+  }
+
+  async function init() {
+    const githubKeys = Object.keys(GITHUB_DEFAULTS).map((key) => ({ key }));
+    state.priv = normalizeFields(storage.readJson(STORE.priv), [{ key: 'phone' }]);
+    state.github = normalizeFields(storage.readJson(STORE.github) || GITHUB_DEFAULTS, githubKeys);
+
+    let live = null;
+    try {
+      const response = await fetch(DATA_URL, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      live = normalize(await response.json());
+    } catch {
+      state.loadError = true;
+    }
+    state.live = live ? serialize(live) : null;
+
+    const draft = storage.readJson(STORE.draft);
+    state.data = draft ? normalize(draft) : live || normalize({});
+
+    window.addEventListener('hashchange', showSectionFromHash);
+    showSectionFromHash();
+    saveDraft(); // drops a stored draft that already matches the live data, and sets the status
+  }
+
+  init();
+})();

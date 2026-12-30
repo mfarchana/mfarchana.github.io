@@ -1,0 +1,181 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Certifications from '../components/Certifications.astro';
+import DotField from '../components/DotField.astro';
+import Experience from '../components/Experience.astro';
+import Header from '../components/Header.astro';
+import Projects from '../components/Projects.astro';
+import { cvPath } from '../lib/cv-file.js';
+import { findImage } from '../lib/images.js';
+import { formatRange, resume } from '../lib/resume.js';
+
+const { profile, summary, highlights, about, skills, experience, education, languages } = resume;
+const cvUrl = `/${cvPath(profile.name)}`;
+const photo = findImage(profile.photo);
+const hasBackground = education.length > 0 || languages.length > 0;
+
+const links = [
+  { id: 'about', label: 'About', show: about.length > 0 },
+  { id: 'experience', label: 'Experience', show: experience.length > 0 },
+  { id: 'skills', label: 'Skills', show: skills.length > 0 },
+  { id: 'projects', label: 'Projects', show: resume.achievements.length > 0 },
+  { id: 'certifications', label: 'Certifications', show: resume.certifications.length > 0 },
+  { id: 'contact', label: 'Contact', show: true },
+].filter((link) => link.show);
+
+const profileLinks = [
+  ...profile.socials,
+  { label: 'LinkedIn', url: profile.linkedin },
+  { label: 'GitHub', url: profile.github },
+].filter((link, index, all) => link.url && all.findIndex((other) => other.url === link.url) === index);
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: profile.headline,
+  url: Astro.site?.href,
+  email: profile.email ? `mailto:${profile.email}` : undefined,
+  sameAs: profileLinks.map((link) => link.url),
+};
+---
+
+<Base title={[profile.name, profile.headline].filter(Boolean).join(': ')} description={summary} schema={schema}>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <Header name={profile.name} cvUrl={cvUrl} links={links} />
+
+  <main id="main">
+    <section id="top" class="hero">
+      <div class="wrap hero-copy">
+        <h1>{profile.name}</h1>
+        <p class="headline">{profile.headline}</p>
+        <div class="actions">
+          <a class="button" href={cvUrl} download>Download CV</a>
+          {profile.email && <a class="button button-outline" href={`mailto:${profile.email}`}>Email me</a>}
+        </div>
+      </div>
+      <DotField columns={72} rows={12} class="dot-field-wide" />
+      <DotField columns={24} rows={10} class="dot-field-narrow" />
+    </section>
+
+    {
+      highlights.length > 0 && (
+        <section class="highlights" aria-label="Key numbers">
+          <dl class="wrap">
+            {highlights.map((item) => (
+              <div>
+                <dt>{item.label}</dt>
+                <dd>{item.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )
+    }
+
+    {
+      about.length > 0 && (
+        <section id="about" class="section">
+          <div class="wrap about">
+            <div class="about-text">
+              <h2>About</h2>
+              {about.map((paragraph) => <p>{paragraph}</p>)}
+            </div>
+            {photo && (
+              <Image
+                src={photo}
+                alt={`Portrait of ${profile.name}`}
+                widths={[320, 480, 608]}
+                sizes="(max-width: 760px) 90vw, 380px"
+                class="portrait"
+              />
+            )}
+          </div>
+        </section>
+      )
+    }
+
+    {experience.length > 0 && <Experience jobs={experience} />}
+
+    {
+      (skills.length > 0 || hasBackground) && (
+        <section id="skills" class="section section-tint">
+          <div class="wrap">
+            {skills.length > 0 && (
+              <>
+                <h2>Skills</h2>
+                <dl class="skills">
+                  {skills.map((group) => (
+                    <div>
+                      <dt>{group.category}</dt>
+                      <dd>
+                        <ul class="tags">
+                          {group.items.map((item) => <li>{item}</li>)}
+                        </ul>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
+            )}
+            {hasBackground && (
+              <div class="background">
+                {education.length > 0 && (
+                  <div>
+                    <h3>Education</h3>
+                    {education.map((school) => (
+                      <div class="school">
+                        <p class="school-degree">{school.degree}</p>
+                        <p class="organization">
+                          {[school.school, school.location, formatRange(school.start, school.end)]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </p>
+                        {school.details.map((detail) => <p>{detail}</p>)}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {languages.length > 0 && (
+                  <div>
+                    <h3>Languages</h3>
+                    <ul class="plain-list">
+                      {languages.map((language) => (
+                        <li>
+                          {language.name}
+                          {language.level && <span class="organization"> {language.level}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
+      )
+    }
+
+    {resume.achievements.length > 0 && <Projects projects={resume.achievements} />}
+    {resume.certifications.length > 0 && <Certifications certifications={resume.certifications} />}
+  </main>
+
+  <footer id="contact" class="contact">
+    <div class="wrap">
+      <h2>Contact</h2>
+      {
+        profile.email && (
+          <p>
+            <a class="contact-email" href={`mailto:${profile.email}`}>{profile.email}</a>
+          </p>
+        )
+      }
+      {profile.location && <p>{profile.location}</p>}
+      <ul class="contact-links">
+        {profileLinks.map((link) => <li><a href={link.url} rel="me">{link.label}</a></li>)}
+        <li><a href={cvUrl} download>Download CV</a></li>
+      </ul>
+    </div>
+  </footer>
+</Base>

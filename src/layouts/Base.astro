@@ -1,0 +1,34 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '../styles/global.css';
+
+const { title, description, noindex = false, schema = null } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const shareImage = new URL('icons/icon-512x512.png', Astro.site);
+// "<" is escaped so that text in the data can never close the script element.
+const schemaJson = schema && JSON.stringify(schema).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content="#0d342b" />
+    <link rel="icon" type="image/png" href="/favicon-32x32.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={shareImage} />
+    <meta name="twitter:card" content="summary" />
+    {schemaJson && <script type="application/ld+json" is:inline set:html={schemaJson} />}
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

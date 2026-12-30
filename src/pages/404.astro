@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { resume } from '../lib/resume.js';
+---
+
+<Base title={`Page not found: ${resume.profile.name}`} description="This page does not exist." noindex>
+  <main class="wrap not-found">
+    <h1>Page not found</h1>
+    <p>There is nothing at this address. It may have moved when the site was rebuilt.</p>
+    <p><a class="button" href="/">Go to the homepage</a></p>
+  </main>
+</Base>

@@ -28,6 +28,20 @@
     ]
   },
   "summary": "Full-stack developer and digital transformation professional with 4+ years of experience, including more than 3 years as a Senior Associate at Deloitte (Tax & Legal). Specialized in .NET, Angular, SQL, Microsoft Azure, and Robotic Process Automation (RPA), delivering secure, scalable enterprise applications and process automation. Combines RPA with traditional development to streamline workflows and cut operating costs, contributing to USD 98,233 in total cost savings.",
+  "highlights": [
+    {
+      "value": "4+ years",
+      "label": "of professional experience"
+    },
+    {
+      "value": "USD 98,233",
+      "label": "saved through automation and optimization at Deloitte"
+    },
+    {
+      "value": "3.87 GPA",
+      "label": "graduated cum laude in Informatics Engineering"
+    }
+  ],
   "about": [
     "Tech-savvy IT professional with a Bachelor's in Information Technology and 4+ years of experience, including 3 years at Deloitte as a Senior Associate.",
     "I deliver scalable, secure, and business-aligned solutions using .NET, Angular, SQL, cloud platforms, and Robotic Process Automation (RPA). My work spans enterprise systems, process automation, and digital strategy—turning complex challenges into impactful results.",
@@ -99,6 +113,7 @@
       "end": "2026-07",
       "current": false,
       "cv": true,
+      "featured": true,
       "summary": "",
       "bullets": [
         "Designed, developed, and modernized business-critical enterprise applications using .NET, Angular, and Blazor on Microsoft Azure.",
@@ -126,6 +141,7 @@
       "end": "2022-11",
       "current": false,
       "cv": true,
+      "featured": true,
       "summary": "",
       "bullets": [
         "Built Smart Information Display (SID 4.0), a Laboratory Information Management System (LIMS) for the Quality Assurance Production Unit Cilacap (PUC), using React.js, Material UI, Express.js, Prisma ORM, and MySQL over RESTful APIs.",
@@ -153,6 +169,7 @@
       "end": "2021-04",
       "current": false,
       "cv": true,
+      "featured": false,
       "summary": "",
       "bullets": [
         "Built telemedicine mobile apps that let patients and doctors communicate.",
@@ -170,6 +187,7 @@
       "end": "2020-11",
       "current": false,
       "cv": true,
+      "featured": false,
       "summary": "",
       "bullets": [
         "Developed an authorized mobile application that simplifies data management for retired customers by verifying which retirees are active."
@@ -186,6 +204,7 @@
       "end": "2020-03",
       "current": false,
       "cv": true,
+      "featured": false,
       "summary": "",
       "bullets": [
         "Built a mobile application that internal employees use to submit complaints about work facilities in each division."
@@ -202,6 +221,7 @@
       "end": "2020-05",
       "current": false,
       "cv": true,
+      "featured": false,
       "summary": "",
       "bullets": [
         "Assisted lecturers in delivering training sessions.",
@@ -219,6 +239,7 @@
       "end": "2020-01",
       "current": false,
       "cv": true,
+      "featured": false,
       "summary": "",
       "bullets": [
         "Built a business application that connects clients with interior designers.",
@@ -236,6 +257,7 @@
       "end": "2019",
       "current": false,
       "cv": false,
+      "featured": false,
       "summary": "",
       "bullets": [
         "Trained new students in mobile programming, especially Android."
@@ -252,6 +274,7 @@
       "end": "2018-12",
       "current": false,
       "cv": true,
+      "featured": false,
       "summary": "",
       "bullets": [
         "Managed two sites at PT. Bank Tabungan Negara, in Magelang and Yogyakarta.",
@@ -395,7 +418,7 @@
       "date": "2014",
       "cv": false,
       "description": "",
-      "image": "static/Web-430449e422c1b44e32462ba6b61035a2.jpg"
+      "image": ""
     }
   ],
   "languages": [
