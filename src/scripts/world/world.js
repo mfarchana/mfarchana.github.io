@@ -1,34 +1,28 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { LENS, clamp, ease, lerp, measureChapters, readChapters } from './chapters.js';
-import { blockFragment, blockVertex, shadowFragment, shadowVertex } from './shaders.js';
-import { FLOATS_PER_BLOCK } from './shapes.js';
+import { measureChapters, readChapters } from './chapters.js';
+import { FLOATS_PER_SLAT, slatFragment, slatVertex } from './shaders.js';
+import { LENS, clamp, createSlat, ease, lerp } from './slats.js';
 
 const WIDE_SCREEN = 1000; // also in global.css
-const OPENING_SECONDS = 2.6;
+const OPENING_SECONDS = 2.4;
 const AWAKE_MS = 20000; // everything keeps moving this long after the last scroll or pointer move, then rests
 const SLOWDOWN_MS = 1500;
-const FLIGHT = 1.2; // how far blocks stray between two shapes
-const SHADOW_SIZE = 1024;
-// From best to lightest. A slow graphics card moves down this list by itself.
-const QUALITY = [
-  { ratio: 2, shadows: true },
-  { ratio: 1.5, shadows: true },
-  { ratio: 1.25, shadows: false },
-  { ratio: 0.8, shadows: false },
-];
+const QUEUE = 0.5; // how long the last slat waits for the first one between two arrangements
+const RATIOS = [2, 1.5, 1]; // sharpness; a slow graphics card moves down this list by itself
 const TOO_SLOW_MS = 25;
 
 const BACKGROUNDS = { dark: [0x22, 0x22, 0x3b], light: [0xf2, 0xe9, 0xe4] }; // --navy and --shell in global.css
 
 const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-/** Asks the browser to build a program. This returns at once; the work happens in the background. */
-function buildProgram(gl, vertex, fragment) {
+/** Asks the browser to build the program. This returns at once; the work happens in the background. */
+function buildProgram(gl) {
   const program = gl.createProgram();
   for (const [type, source] of [
-    [gl.VERTEX_SHADER, vertex],
-    [gl.FRAGMENT_SHADER, fragment],
+    [gl.VERTEX_SHADER, slatVertex],
+    [gl.FRAGMENT_SHADER, slatFragment],
   ]) {
     const shader = gl.createShader(type);
     gl.shaderSource(shader, source);
@@ -36,39 +30,11 @@ function buildProgram(gl, vertex, fragment) {
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
-  const locations = new Map();
-  const at = (name) => {
-    if (!locations.has(name)) locations.set(name, gl.getUniformLocation(program, name));
-    return locations.get(name);
-  };
-  return { program, at };
-}
-
-/** Column by column, as WebGL wants it: first around the upright axis, then around the sideways one. */
-function rotation(yaw, pitch) {
-  const [cy, sy, cp, sp] = [Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)];
-  return [cy, sp * sy, -cp * sy, 0, cp, sp, sy, -sp * cy, cp * cy];
-}
-
-/** Parallel light over the part of the scene in front of the camera. */
-function lightMatrix() {
-  const toLight = [-0.424, 0.707, 0.566];
-  const right = [0.8, 0, 0.6]; // sideways as seen from the light
-  const up = [
-    toLight[1] * right[2] - toLight[2] * right[1],
-    toLight[2] * right[0] - toLight[0] * right[2],
-    toLight[0] * right[1] - toLight[1] * right[0],
-  ];
-  const middle = [0, 0, -11];
-  const rows = [right.map((part) => part / 12), up.map((part) => part / 12), toLight.map((part) => -part / 22)];
-  const matrix = [];
-  for (let column = 0; column < 3; column++) matrix.push(rows[0][column], rows[1][column], rows[2][column], 0);
-  matrix.push(...rows.map((row) => -row.reduce((sum, part, index) => sum + part * middle[index], 0)), 1);
-  return matrix;
+  return program;
 }
 
 /**
- * The blocks behind the page: one scene from the first screen to the last, driven by scrolling.
+ * The slats behind the page: one scene from the first screen to the last, driven by scrolling.
  * index.astro decides up front whether a visitor gets it (html.world) and lays the page out for it.
  * If it cannot start, that class goes and the page falls back to its normal layout.
  */
@@ -79,7 +45,7 @@ export function startWorld() {
   const canvas = document.createElement('canvas');
   canvas.className = 'world-canvas';
   canvas.setAttribute('aria-hidden', 'true');
-  const gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: true });
   let stopped = false;
   let stopScene = () => {};
 
@@ -98,29 +64,13 @@ export function startWorld() {
   }
 
   (async () => {
-    const blocks = buildProgram(gl, blockVertex, blockFragment);
-    const shadows = buildProgram(gl, shadowVertex, shadowFragment);
+    const program = buildProgram(gl);
     const parallel = gl.getExtension('KHR_parallel_shader_compile');
-    const building = ({ program }) => parallel && !gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR);
-
-    const compact = window.innerWidth < WIDE_SCREEN || (navigator.deviceMemory ?? 8) <= 4;
-    const count = compact ? 3600 : 7200;
-    const chapters = readChapters(count);
-    await document.fonts.load('800 24px "Archivo Variable"').catch(() => {});
-
-    // One shape per frame, so that the page keeps responding.
-    const shapes = [];
-    for (const chapter of chapters) {
-      await nextFrame();
-      if (stopped) return;
-      shapes.push(await chapter.build({ wide: window.innerWidth >= WIDE_SCREEN }));
-    }
-    while (building(blocks) || building(shadows)) await nextFrame();
+    await document.fonts.ready;
+    while (parallel && !gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) await nextFrame();
     if (stopped) return;
-    for (const { program } of [blocks, shadows]) {
-      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || 'program not linked');
-    }
-    stopScene = runScene({ gl, canvas, root, blocks, shadows, chapters, shapes, count, compact, stop });
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || 'program not linked');
+    stopScene = runScene({ gl, canvas, root, program, stop });
   })().catch((error) => {
     console.warn('[world] The 3D scene could not start; showing the page without it.', error);
     stop();
@@ -129,61 +79,55 @@ export function startWorld() {
   return stop;
 }
 
-function runScene({ gl, canvas, root, blocks, shadows, chapters, shapes, count, compact, stop }) {
+function runScene({ gl, canvas, root, program, stop }) {
   document.body.prepend(canvas);
+  const count = window.innerWidth < WIDE_SCREEN ? 150 : 210;
+  const chapters = readChapters(count);
+  const at = (name) => gl.getUniformLocation(program, name);
+  const [uLens, uBackground] = [at('uLens'), at('uBackground')];
+
+  // ---------- one buffer, written anew for every frame ----------
+  const data = new Float32Array(count * FLOATS_PER_SLAT);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
+  for (let location = 0; location < FLOATS_PER_SLAT / 4; location++) {
+    gl.enableVertexAttribArray(location);
+    gl.vertexAttribPointer(location, 4, gl.FLOAT, false, FLOATS_PER_SLAT * 4, location * 16);
+    gl.vertexAttribDivisor(location, 1);
+  }
+  gl.useProgram(program);
   gl.enable(gl.DEPTH_TEST);
 
-  // ---------- blocks: one buffer per shape, one array object per journey between two shapes ----------
-  const buffers = shapes.map((shape) => {
-    const buffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, shape, gl.STATIC_DRAW);
-    return buffer;
-  });
-  const journeys = buffers.slice(1).map((buffer, index) => {
-    const journey = gl.createVertexArray();
-    gl.bindVertexArray(journey);
-    [buffers[index], buffer].forEach((shape, end) => {
-      gl.bindBuffer(gl.ARRAY_BUFFER, shape);
-      for (let part = 0; part < 3; part++) {
-        const location = end * 3 + part;
-        gl.enableVertexAttribArray(location);
-        gl.vertexAttribPointer(location, 4, gl.FLOAT, false, FLOATS_PER_BLOCK * 4, part * 16);
-        gl.vertexAttribDivisor(location, 1);
-      }
-    });
-    return journey;
-  });
-
-  // ---------- shadows ----------
-  const shadowMap = gl.createTexture();
-  gl.bindTexture(gl.TEXTURE_2D, shadowMap);
-  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, SHADOW_SIZE, SHADOW_SIZE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
-  const shadowFrame = gl.createFramebuffer();
-  gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFrame);
-  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shadowMap, 0);
-  gl.drawBuffers([gl.NONE]);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  for (const { program, at } of [blocks, shadows]) {
-    gl.useProgram(program);
-    gl.uniformMatrix4fv(at('uLight'), false, lightMatrix());
+  /** The blinds show the picture that is on the page. Until it has loaded they stay plain. */
+  async function loadPicture(chapter) {
+    chapter.image.loading = 'eager';
+    await chapter.image.decode();
+    const bitmap = await createImageBitmap(chapter.image);
+    if (listeners.signal.aborted) return;
+    chapter.texture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, chapter.texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bitmap);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    bitmap.close();
+    chapter.hasPhoto = true;
+    needsDraw = true;
   }
 
   // ---------- state ----------
-  const view = { width: 1, height: 1, aspect: 1, wide: true };
+  const view = { width: 1, height: 1, wide: true };
   const tone = { light: 0 };
   const opening = { share: 0 };
   const pointer = { x: 0, y: 0, strength: 0, targetX: 0, targetY: 0, targetStrength: 0 };
   const shock = { x: 0, y: 0, age: 0, strength: 0 };
+  const [slatA, slatB] = [createSlat(), createSlat()];
+  const mirrored = new Int8Array(count * 2).fill(1); // which way round a slat travels, so that it never tumbles
   const sections = [...document.querySelectorAll('main > [data-tone], .contact[data-tone]')];
   const listeners = new AbortController();
   let sectionTops = [];
-  let quality = compact ? 2 : 0;
+  let quality = 0;
   let clock = 0;
   let awakeUntil = 0;
   let needsDraw = true;
@@ -197,10 +141,10 @@ function runScene({ gl, canvas, root, blocks, shadows, chapters, shapes, count, 
   function resize() {
     const { clientWidth: width, clientHeight: height } = canvas;
     if (!width || !height) return;
-    const ratio = Math.min(window.devicePixelRatio, QUALITY[quality].ratio);
+    const ratio = Math.min(window.devicePixelRatio, RATIOS[quality]);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
-    Object.assign(view, { width, height, aspect: width / height, wide: width >= WIDE_SCREEN });
+    Object.assign(view, { width, height, wide: width >= WIDE_SCREEN });
     needsDraw = true;
   }
 
@@ -222,54 +166,100 @@ function runScene({ gl, canvas, root, blocks, shadows, chapters, shapes, count, 
     gsap.to(tone, { light: next === 'light' ? 1 : 0, duration: first ? 0 : 0.7, ease: 'none', onUpdate: () => (needsDraw = true) });
   }
 
-  /** Which two shapes, and how far between them. */
+  /** Which two arrangements, and how far between them. */
   function findMoment(scroll) {
     const next = chapters.findIndex((chapter) => chapter.start > scroll);
     const current = next === -1 ? chapters.length - 1 : Math.max(0, next - 1);
-    if (current === chapters.length - 1) return { journey: current - 1, from: chapters[current - 1], to: chapters[current], mix: 1 };
+    if (current === chapters.length - 1) return { from: chapters[current - 1], to: chapters[current], mix: 1 };
     const [from, to] = [chapters[current], chapters[current + 1]];
-    return { journey: current, from, to, mix: clamp((scroll - from.end) / (to.start - from.end)) };
+    return { from, to, mix: clamp((scroll - from.end) / (to.start - from.end)) };
   }
 
-  const poseAt = (chapter, scroll) =>
-    chapter.pose({
+  const arrange = (chapter, scroll) =>
+    chapter.arrange({
+      chapter,
       share: clamp((scroll - chapter.start) / (chapter.end - chapter.start)),
       since: clamp(scroll - chapter.start, 0, Infinity),
       left: clamp(chapter.end - scroll, 0, Infinity),
       scroll,
       view,
+      time: clock,
       opened: opening.share,
     });
 
-  function setShape(at, name, pose) {
-    const lively = 1 - pose.plain;
-    const turn = rotation(pose.yaw + pointer.x * 0.1 * lively, pose.pitch - pointer.y * 0.06 * lively);
-    let origin = [pose.x, pose.y, pose.z];
-    if (pose.eye) {
-      // The camera stands inside this shape, so the shape moves the other way.
-      origin = [0, 1, 2].map((row) => -(turn[row] * pose.eye[0] + turn[row + 3] * pose.eye[1] + turn[row + 6] * pose.eye[2]));
-    }
-    gl.uniform3f(at(`${name}.origin`), ...origin);
-    gl.uniformMatrix3fv(at(`${name}.turn`), false, turn);
-    gl.uniform3f(at(`${name}.stretch`), ...pose.stretch);
-    gl.uniform3f(at(`${name}.size`), ...(Array.isArray(pose.size) ? pose.size : [pose.size, pose.size, pose.size]));
-    gl.uniform1f(at(`${name}.wave`), pose.wave);
-    gl.uniform1f(at(`${name}.curl`), pose.curl);
-    gl.uniform1f(at(`${name}.twist`), pose.twist);
+  /** The way from one direction to another. Slats look the same from both ends, so the shorter way is taken. */
+  function turnBetween(from, to, share, slot) {
+    if (share === 0 || share === 1) mirrored[slot] = dot(from, to) < 0 ? -1 : 1;
+    const sign = mirrored[slot];
+    // A picture must not end up mirrored, so there the other end gives way.
+    const [keepA, keepB] = slatB.photo && !slatA.photo ? [sign, 1] : [1, sign];
+    return [0, 1, 2].map((axis) => lerp(from[axis] * keepA, to[axis] * keepB, share));
   }
 
-  function drawPass({ program, at }, moment, from, to) {
-    gl.useProgram(program);
-    setShape(at, 'uA', from);
-    setShape(at, 'uB', to);
-    gl.uniform1f(at('uMix'), moment.mix);
-    gl.uniform1f(at('uFlight'), FLIGHT);
-    gl.uniform1f(at('uTime'), clock);
-    gl.uniform2f(at('uLens'), LENS * view.aspect, LENS);
-    gl.uniform1f(at('uShift'), lerp(from.shift, to.shift, ease(moment.mix)));
-    gl.uniform3f(at('uPointer'), pointer.x, pointer.y, pointer.strength);
-    gl.uniform4f(at('uShock'), shock.x, shock.y, shock.age, shock.strength);
-    gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, count);
+  const normalize = (vector) => {
+    const size = Math.hypot(...vector) || 1;
+    return vector.map((part) => part / size);
+  };
+
+  /** The pointer lifts the slats around it, and a click or tap sends a ripple through them. */
+  function disturb(center) {
+    const distance = Math.max(-center[2], 0.1);
+    const aspect = view.width / view.height;
+    const [x, y] = [center[0] / (LENS * distance), center[1] / (LENS * distance)]; // heights from the middle
+    let lift = 0;
+    if (pointer.strength > 0.01) {
+      const [dx, dy] = [x - pointer.x * aspect, y - pointer.y];
+      lift = Math.exp(-(dx * dx + dy * dy) * 9) * pointer.strength * 0.05;
+    }
+    if (shock.strength > 0) {
+      const [dx, dy] = [x - shock.x * aspect, y - shock.y];
+      const front = (Math.hypot(dx, dy) - shock.age * 1.7) * 4;
+      lift += Math.exp(-front * front) * shock.strength * 0.09;
+    }
+    if (lift > 0.0005) for (let axis = 0; axis < 3; axis++) center[axis] *= 1 - lift; // straight towards the reader
+    return lift;
+  }
+
+  function writeSlats({ from, to, mix }, scroll) {
+    const placeA = mix < 1 ? arrange(from, scroll) : null;
+    const placeB = mix > 0 ? arrange(to, scroll) : null;
+    const fade = !view.wide && (from.besideText || to.besideText) ? 0.9 : 0;
+    for (let index = 0; index < count; index++) {
+      slatA.photo = slatB.photo = 0;
+      placeA?.(index, slatA);
+      placeB?.(index, slatB);
+      let slat = placeA ? slatA : slatB;
+      if (placeA && placeB) {
+        // The slats leave one after the other, in the order in which they lie next to each other.
+        const share = ease(mix * (1 + QUEUE) - (index / count) * QUEUE);
+        const along = normalize(turnBetween(slatA.along, slatB.along, share, index * 2));
+        const facing = turnBetween(slatA.normal, slatB.normal, share, index * 2 + 1);
+        const off = dot(facing, along);
+        slat = {
+          center: slatA.center.map((part, axis) => lerp(part, slatB.center[axis], share)),
+          along,
+          normal: normalize(facing.map((part, axis) => part - along[axis] * off)),
+          length: lerp(slatA.length, slatB.length, share),
+          width: lerp(slatA.width, slatB.width, share),
+          thickness: lerp(slatA.thickness, slatB.thickness, share),
+          color: slatA.color.map((part, channel) => lerp(part, slatB.color[channel], share)),
+          strength: lerp(slatA.strength, slatB.strength, share) * (1 - fade * Math.sqrt(Math.sin(share * Math.PI))),
+          photo: lerp(slatA.photo, slatB.photo, share),
+          strip: slatB.photo ? slatB.strip : slatA.strip,
+        };
+      }
+      const lift = disturb(slat.center);
+      data.set(
+        [
+          ...slat.center, slat.length,
+          ...slat.along, slat.width,
+          ...slat.normal, slat.thickness,
+          ...slat.color, slat.strength,
+          ...slat.strip, slat.photo, 1 + lift * 3,
+        ],
+        index * FLOATS_PER_SLAT,
+      ); // prettier-ignore
+    }
   }
 
   function draw(_time, deltaMs) {
@@ -290,9 +280,9 @@ function runScene({ gl, canvas, root, blocks, shadows, chapters, shapes, count, 
     const seconds = Math.min(deltaMs, 50) / 1000;
     clock += seconds * speed;
     const follow = 1 - Math.exp(-seconds * 7);
-    pointer.x += (pointer.targetX - pointer.x) * follow;
-    pointer.y += (pointer.targetY - pointer.y) * follow;
-    pointer.strength += (pointer.targetStrength - pointer.strength) * follow * 0.6;
+    for (const [part, target] of [['x', 'targetX'], ['y', 'targetY'], ['strength', 'targetStrength']]) {
+      pointer[part] += (pointer[target] - pointer[part]) * follow;
+    }
     if (shock.strength > 0) {
       shock.age += seconds;
       shock.strength = clamp(1 - shock.age / 1.6);
@@ -300,46 +290,29 @@ function runScene({ gl, canvas, root, blocks, shadows, chapters, shapes, count, 
     }
 
     const moment = findMoment(scroll);
-    const to = poseAt(moment.to, scroll);
-    const from = poseAt(moment.from, scroll);
+    writeSlats(moment, scroll);
     for (const chapter of chapters) {
       if (!chapter.image) continue;
-      const pose = chapter === moment.from && moment.mix < 0.01 ? from : chapter === moment.to && moment.mix > 0.99 ? to : null;
-      const opacity = (pose?.reveal ?? 0).toFixed(3);
+      const settled = (chapter === moment.from && moment.mix === 0) || (chapter === moment.to && moment.mix === 1);
+      const opacity = (settled ? chapter.reveal : 0).toFixed(3);
       if (chapter.opacity !== opacity) chapter.image.style.opacity = chapter.opacity = opacity;
     }
 
-    gl.bindVertexArray(journeys[moment.journey]);
-    const withShadows = QUALITY[quality].shadows;
-    if (withShadows) {
-      gl.bindTexture(gl.TEXTURE_2D, null);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFrame);
-      gl.viewport(0, 0, SHADOW_SIZE, SHADOW_SIZE);
-      gl.clear(gl.DEPTH_BUFFER_BIT);
-      drawPass(shadows, moment, from, to);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    }
-    gl.bindTexture(gl.TEXTURE_2D, shadowMap);
     gl.viewport(0, 0, canvas.width, canvas.height);
     const background = BACKGROUNDS.dark.map((part, index) => lerp(part, BACKGROUNDS.light[index], tone.light) / 255);
     gl.clearColor(...background, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const { at } = blocks;
-    const share = ease(moment.mix);
-    gl.useProgram(blocks.program);
-    gl.uniform3f(at('uBackground'), ...background);
-    gl.uniform1f(at('uShadows'), withShadows ? 0.8 : 0);
-    gl.uniform1f(at('uPlain'), lerp(from.plain, to.plain, share));
-    gl.uniform1f(at('uFog'), lerp(from.fog, to.fog, share));
-    gl.uniform1f(at('uStrength'), lerp(from.strength, to.strength, share));
-    gl.uniform1f(at('uAmbient'), lerp(0.8, 1.7, tone.light));
-    drawPass(blocks, moment, from, to);
+    gl.uniform3f(uBackground, ...background);
+    gl.uniform2f(uLens, (LENS * view.width) / view.height, LENS);
+    gl.bindTexture(gl.TEXTURE_2D, (moment.mix > 0 && moment.to.texture) || moment.from.texture || null);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, count);
 
     // Step down when the last frames took too long; a tab coming back from the background does not count.
     if (deltaMs < 400 && ++slowFrames > 0) slowTotal += deltaMs;
     if (slowFrames >= 45) {
       const average = slowTotal / slowFrames;
-      if (average > TOO_SLOW_MS && quality < QUALITY.length - 1) {
+      if (average > TOO_SLOW_MS && quality < RATIOS.length - 1) {
         quality++;
         resize();
       }
@@ -348,16 +321,19 @@ function runScene({ gl, canvas, root, blocks, shadows, chapters, shapes, count, 
     }
   }
 
+  const onScreen = (event) => [(event.clientX / view.width) * 2 - 1, 1 - (event.clientY / view.height) * 2];
+
   function movePointer(event) {
-    pointer.targetX = (event.clientX / view.width) * 2 - 1;
-    pointer.targetY = 1 - (event.clientY / view.height) * 2;
-    if (event.pointerType === 'mouse') pointer.targetStrength = 1;
+    if (event.pointerType !== 'mouse') return;
+    [pointer.targetX, pointer.targetY] = onScreen(event);
+    pointer.targetStrength = 1;
     if (!paused) wake();
   }
 
-  function sendWave(event) {
+  function sendRipple(event) {
     if (paused) return;
-    Object.assign(shock, { x: (event.clientX / view.width) * 2 - 1, y: 1 - (event.clientY / view.height) * 2, age: 0, strength: 1 });
+    const [x, y] = onScreen(event);
+    Object.assign(shock, { x, y, age: 0, strength: 1 });
     wake();
   }
 
@@ -377,7 +353,7 @@ function runScene({ gl, canvas, root, blocks, shadows, chapters, shapes, count, 
 
   const options = { signal: listeners.signal, passive: true };
   addEventListener('pointermove', movePointer, options);
-  addEventListener('pointerdown', sendWave, options);
+  addEventListener('click', sendRipple, options);
   document.documentElement.addEventListener('pointerleave', () => (pointer.targetStrength = 0), options);
   canvas.addEventListener('webglcontextlost', stop, options);
   const sizes = new ResizeObserver(resize);
@@ -388,6 +364,7 @@ function runScene({ gl, canvas, root, blocks, shadows, chapters, shapes, count, 
   measure();
   setTone(window.scrollY);
   wake();
+  for (const chapter of chapters) if (chapter.image) loadPicture(chapter).catch(() => {});
   const openingTween = gsap.to(opening, { share: 1, duration: OPENING_SECONDS, ease: 'power2.inOut', onUpdate: () => (needsDraw = true) });
   gsap.ticker.add(draw);
   draw(0, 0);

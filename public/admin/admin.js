@@ -119,7 +119,7 @@
           hint: 'One per line. Start with an action verb and add a number where you have one.',
         },
         { key: 'tech', label: 'Technologies', type: 'tags', wide: true, hint: `${WEBSITE_ONLY} Separate with commas.` },
-        { key: 'image', label: 'Image path', wide: true, hint: IMAGE_HINT },
+        { key: 'image', label: 'Image path', wide: true, hint: 'Kept with the role, but not shown on the website at the moment.' },
       ],
       title: (item) => item.role,
       sub: (item) => [item.company, formatRange(item.start, item.end, item.current)].filter(Boolean).join(' · '),

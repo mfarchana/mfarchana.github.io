@@ -2,13 +2,12 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 const WIDE_SCREEN = '(min-width: 1000px)'; // also in global.css
 const HEADER = 60;
-const FIRST_POINT = 0.2; // share of the scene spent on turning the screen before the first point
+const FIRST_POINT = 0.2; // share of the scene in which the screenshot appears, before the first point
 const LAST_POINT = 0.88; // the last point opens here, leaving time to read it
 
 /**
- * The screenshot turns from lying tilted to facing the reader. On wide screens where
- * everything fits, the section also stays in view while scrolling opens its points one by one.
- * Elsewhere all points are simply open.
+ * On wide screens where everything fits, the section stays in view while scrolling opens its
+ * points one by one. Elsewhere all points are simply open.
  */
 export function startSpotlight() {
   const section = document.querySelector('.spotlight');
@@ -62,14 +61,6 @@ export function startSpotlight() {
 
   layout();
   ScrollTrigger.addEventListener('refreshInit', layout);
-  const tilt = ({ progress }) => section.style.setProperty('--tilt', (1 - progress).toFixed(4));
-  ScrollTrigger.create({
-    trigger: section,
-    start: 'top 85%',
-    end: () => (scene ? 'top+=200 top' : 'top 10%'),
-    onUpdate: tilt,
-    onRefresh: tilt,
-  });
   const steps = ({ progress }) => reach(progress);
   ScrollTrigger.create({ trigger: section, start: 'top top', end: 'bottom bottom', onUpdate: steps, onRefresh: steps });
 
@@ -77,7 +68,6 @@ export function startSpotlight() {
     listeners.abort();
     ScrollTrigger.removeEventListener('refreshInit', layout);
     section.classList.remove('is-scene');
-    section.style.removeProperty('--tilt');
     for (const point of points) {
       point.removeAttribute('name');
       point.open = true;

@@ -15,6 +15,8 @@ const groups = resume.skills.map((group) => ({
 ---
 
 <h2>Skills</h2>
+{/* Both the hint and the panel are switched on by skills.js. Without it the list is still complete. */}
+<p class="evidence-hint" hidden>Pick an underlined skill to see where it was used.</p>
 <div class="skills-layout">
   <dl class="skills">
     {
@@ -31,7 +33,6 @@ const groups = resume.skills.map((group) => ({
     }
   </dl>
 
-  {/* Filled in by skills.js. Without it the list above is still complete. */}
   <div class="evidence" hidden>
     <div aria-live="polite">
       <p class="evidence-skill"></p>
@@ -48,6 +49,5 @@ const groups = resume.skills.map((group) => ({
         }
       </ul>
     </div>
-    <p class="evidence-hint">Pick a skill to see where it was used.</p>
   </div>
 </div>

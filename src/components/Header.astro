@@ -5,9 +5,12 @@ const { name, cvUrl, links } = Astro.props;
 <header class="site-header" data-tone="dark">
   <div class="wrap site-header-row">
     <a class="site-name" href="#top">{name}</a>
-    <nav aria-label="Sections">
+    <button type="button" class="menu-button" popovertarget="menu">Menu</button>
+    <nav id="menu" class="menu" popover aria-label="Sections">
+      <button type="button" class="menu-button menu-close" popovertarget="menu" popovertargetaction="hide">Close</button>
       <ul>
         {links.map((link) => <li><a href={`#${link.id}`}>{link.label}</a></li>)}
+        <li class="menu-extra"><a href={cvUrl} download>Download CV</a></li>
       </ul>
     </nav>
     <a class="button button-small" href={cvUrl} download>Download CV</a>

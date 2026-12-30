@@ -1,0 +1,21 @@
+---
+// The ring of the moving scene, drawn once at build time for visitors who do not get that scene.
+import { LENS, createSlat, ring } from '../scripts/world/slats.js';
+
+const COUNT = 150;
+const SIZE = 600;
+const view = { width: SIZE, height: SIZE };
+const place = ring(COUNT, view, { x: SIZE / 2, y: SIZE / 2, diameter: SIZE * 0.94, yaw: -0.5, pitch: 0.24 });
+const slat = createSlat();
+const project = (point) => point.slice(0, 2).map((part, axis) => SIZE / 2 + ((axis ? -part : part) / (-point[2] * LENS)) * (SIZE / 2));
+const lines = Array.from({ length: COUNT }, (_, index) => {
+  place(index, slat);
+  const [from, to] = [-0.5, 0.5].map((end) => project(slat.center.map((part, axis) => part + slat.along[axis] * slat.length * end)));
+  const color = `rgb(${slat.color.map((part) => Math.round(part * 255)).join(' ')})`;
+  return { depth: slat.center[2], path: `M${from.map((part) => part.toFixed(1)).join(' ')}L${to.map((part) => part.toFixed(1)).join(' ')}`, color, strength: slat.strength.toFixed(2) };
+}).sort((a, b) => a.depth - b.depth);
+---
+
+<svg class="still-ring" viewBox={`0 0 ${SIZE} ${SIZE}`} fill="none" stroke-width="3" aria-hidden="true">
+  {lines.map((line) => <path d={line.path} stroke={line.color} opacity={line.strength} />)}
+</svg>

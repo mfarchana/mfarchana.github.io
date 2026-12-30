@@ -1,10 +1,9 @@
 ---
 import { Image } from 'astro:assets';
-import { findImage, mosaicUrl } from '../lib/images.js';
+import { findImage } from '../lib/images.js';
 
 const { spotlight } = Astro.props;
 const image = findImage(spotlight.image);
-const mosaic = await mosaicUrl(image);
 ---
 
 <section id="spotlight" class="spotlight" data-tone="dark" aria-labelledby="spotlight-title">
@@ -23,7 +22,6 @@ const mosaic = await mosaicUrl(image);
                 alt={spotlight.imageAlt || `Screenshot of ${spotlight.title}`}
                 widths={[480, 800, 1200, 1707]}
                 sizes="(max-width: 999px) 90vw, 58vw"
-                data-mosaic={mosaic}
               />
             </div>
           </div>

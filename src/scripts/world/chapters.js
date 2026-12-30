@@ -1,144 +1,130 @@
-import { ROAD_LENGTH, letters, mosaic, ribbon, road, roadBend, sea, signDistance } from './shapes.js';
+import { blinds, clamp, dial, ease, lerp, path, ring, ruler, swell } from './slats.js';
 
-export const LENS = 0.42; // half the view's height at distance 1 (about a 46 degree lens)
-
-export const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
-export const lerp = (from, to, share) => from + (to - from) * share;
-export const ease = (value) => {
-  const share = clamp(value);
-  return share * share * (3 - 2 * share);
-};
+const HEADER = 60; // also in global.css
 
 const pageTop = (element) => element.getBoundingClientRect().top + window.scrollY;
 
-const RESTING = { x: 0, y: 0, z: -10, yaw: 0, pitch: 0, stretch: [1, 1, 1], size: 1, wave: 0, curl: 0, twist: 0, plain: 0, shift: 0, fog: 0.035, strength: 1 };
+/** Where the ring fits on the first screen: next to the text, or below it on an upright screen. */
+function heroSpot({ width, height }) {
+  const texts = [...document.querySelectorAll('.name-word, .headline')].map((element) => element.getBoundingClientRect());
+  if (width > height * 1.05) {
+    const left = Math.max(...texts.map((box) => box.right));
+    const room = width - left;
+    const diameter = clamp(room * 0.98, height * 0.62, (height - HEADER) * 0.9);
+    return { x: Math.max(left + room / 2, left + diameter * 0.42), y: (height + HEADER) / 2, diameter, yaw: -0.5, pitch: 0.24 };
+  }
+  const top = pageTop(document.querySelector('.hero .actions')) + document.querySelector('.hero .actions').offsetHeight;
+  const room = Math.max(window.innerHeight - top, width * 0.6); // on a very small screen it may run off the bottom
+  return { x: width / 2, y: top + room / 2, diameter: clamp(room * 1.12, 0, width * 0.94), yaw: -0.45, pitch: 0.45 };
+}
 
 /**
- * The story: which shape the blocks take at which part of the page.
- *   build()      the blocks
- *   range(view)  scroll positions between which the shape is complete
- *   pose(at)     where it is. at = { share: 0..1 of the range, since, left: pixels, scroll, view, opened: 0..1 }
- * Between two ranges the blocks travel from one shape to the next.
+ * The story: which arrangement the slats take at which part of the page.
+ *   range(view)   scroll positions between which the arrangement is complete
+ *   besideText    on narrow screens the slats fade while they travel to or from here, across the text
+ *   arrange(at)   the arrangement right now. at = { share: 0..1 of the range, since, left: pixels, scroll, view, time, opened: 0..1 }
+ * Between two ranges the slats travel from one arrangement to the next.
  */
 export function readChapters(count) {
   const chapters = [];
   const find = (selector) => document.querySelector(selector);
 
-  const hero = find('.hero');
+  let spot;
   chapters.push({
-    build: () => ribbon(count),
-    range: ({ height }) => [0, Math.max(1, pageTop(hero) + hero.offsetHeight - height)],
-    // A straight row of slats rolls up into a twisted ring. Scrolling turns it to face us and brings it closer.
-    pose({ share, view, opened }) {
-      const face = ease(share / 0.6);
-      const start = view.wide ? { x: 0.7 + view.aspect * 1.8, y: 0, z: -10.6, yaw: -0.5, pitch: 0.24 } : { x: 0.5, y: -3.3, z: -14.5, yaw: -0.45, pitch: 0.4 };
-      return {
-        x: lerp(start.x, 0, face),
-        y: lerp(start.y, 0, face),
-        z: lerp(start.z, view.wide ? -6.4 : -9, ease(share)),
-        yaw: lerp(start.yaw, 0, face),
-        pitch: lerp(start.pitch, 0, face),
+    range(view) {
+      spot = heroSpot(view);
+      return [0, view.height * 0.28];
+    },
+    // A straight row of slats rolls up into the ring. Scrolling turns it to face the reader.
+    arrange({ share, view, time, scroll, opened }) {
+      const face = ease(share);
+      return ring(count, view, {
+        ...spot,
+        yaw: lerp(spot.yaw, 0.1, face),
+        pitch: lerp(spot.pitch, 0, face),
         curl: lerp(0.02, 1, opened),
         twist: 1.5 * opened,
-      };
+        turned: time * 0.3 + (scroll / view.height) * 1.6,
+      });
     },
   });
 
-  for (const item of document.querySelectorAll('.highlights dl > div')) {
-    const text = item.querySelector('dd').textContent.trim();
-    let height = 1;
+  // The key numbers themselves are ordinary text; the slats take turns as a swell below and a dial around them.
+  document.querySelectorAll('.highlights dl > div').forEach((item, index) => {
+    const [number, label] = [item.querySelector('dd'), item.querySelector('dt')];
     chapters.push({
-      build(view) {
-        const shape = letters(count, view.wide ? [text] : text.split(' '));
-        height = shape.height;
-        return shape.blocks;
-      },
-      range({ height: screen }) {
+      range({ height }) {
         const top = pageTop(item);
-        return [top - screen * 0.12, top + item.offsetHeight - screen * 0.88];
+        // The swell clears the way for the next number; the dial leaves the screen together with its own.
+        return [top - height * 0.27, top + item.offsetHeight - height * (index % 2 === 0 ? 0.64 : 0.48)];
       },
-      pose({ share, view }) {
-        const halfHeight = LENS * 10;
-        const width = Math.min(halfHeight * view.aspect * 1.56, (halfHeight * 1.05) / height);
-        return { y: halfHeight * 0.14, yaw: lerp(-0.42, 0.42, share), pitch: 0.1, stretch: [width, width, width], size: width };
+      arrange({ share, view, time }) {
+        const [above, below] = [number.getBoundingClientRect(), label.getBoundingClientRect()];
+        if (index % 2 === 0) {
+          const room = view.height - below.bottom;
+          return swell(count, view, { y: below.bottom + room * 0.5, height: clamp(room * 0.62, 40, 260), time });
+        }
+        const radius = Math.min(view.width * 0.4, view.height * 0.36);
+        return dial(count, view, { x: view.width / 2, y: (above.top + below.bottom) / 2, radius, filled: ease(share / 0.75), time });
       },
     });
-  }
+  });
 
   const pictureChapter = (image, range) => ({
     image,
-    build: () => mosaic(count, image.dataset.mosaic),
     range,
-    // The mosaic arrives tilted and in relief, lies flat exactly over the picture, and becomes it.
-    pose({ since, left, view }) {
-      const box = image.getBoundingClientRect();
-      const unit = (LENS * 10 * 2) / view.height; // one pixel, ten units away
-      const settled = Math.min(ease(since / (view.height * 0.26)), ease((left + view.height * 0.04) / (view.height * 0.16)));
-      const [width, height] = [box.width * unit, box.height * unit];
-      return {
-        x: (box.left + box.width / 2 - view.width / 2) * unit,
-        y: (view.height / 2 - box.top - box.height / 2) * unit,
-        yaw: (1 - settled) * -0.55,
-        pitch: (1 - settled) * 0.16,
-        stretch: [width, height, width * lerp(0.3, 0.001, settled)],
-        size: [width, height, width],
-        plain: settled,
-        reveal: Math.min(ease((since / view.height - 0.2) / 0.1), ease(left / (view.height * 0.08))),
-      };
+    // The blinds arrive open, close over the picture, and make way for the real one.
+    arrange({ since, left, view, chapter }) {
+      // They open again before moving on, except in a single column: there they would run into the text below.
+      const leaving = view.wide ? left / view.height : 1;
+      const closing = view.wide ? 0.3 : 0.2;
+      const closed = Math.min(ease(since / (view.height * closing)), ease((leaving + 0.04) / 0.16));
+      chapter.reveal = Math.min(ease((since / view.height - closing + 0.01) / 0.06), ease(leaving / 0.06));
+      return blinds(count, view, { box: image.getBoundingClientRect(), open: 1 - closed, hasPhoto: chapter.hasPhoto });
     },
   });
-  const whileInView = (element) => ({ height }) => {
+  const whileInView = (element) => ({ height, wide }) => {
     const middle = pageTop(element) + element.offsetHeight / 2;
-    return [middle - height * 0.84, middle - height * 0.22];
+    return [middle - height * (wide ? 0.86 : 0.72), wide ? middle - height * 0.2 : middle + element.offsetHeight / 2 - HEADER];
   };
 
-  const portrait = find('.portrait[data-mosaic]');
+  const portrait = find('.portrait');
   if (portrait) chapters.push(pictureChapter(portrait, whileInView(portrait)));
 
-  const stations = [...document.querySelectorAll('.station[data-year]')];
-  if (stations.length > 0) {
-    const section = find('#experience');
-    let stops = [];
+  const pageShare = (scroll) => clamp(scroll / Math.max(1, document.documentElement.scrollHeight - window.innerHeight));
+  const margin = ({ width }) => {
+    const wrap = find('main .section .wrap');
+    const { paddingRight } = getComputedStyle(wrap);
+    return Math.max(0, (width - wrap.offsetWidth) / 2) + parseFloat(paddingRight);
+  };
+
+  const experience = find('#experience');
+  if (experience) {
+    let reach = 0;
     chapters.push({
-      build: () => road(count, stations.map((station) => station.dataset.year)),
-      range({ height, wide }) {
-        const start = pageTop(section) - height * (wide ? 0.45 : 0.2);
-        const end = pageTop(section) + section.offsetHeight - height * 0.8;
-        // The sign of a stop is right ahead while the top of its text is being read.
-        stops = [[start, 0]];
-        stations.forEach((station, index) => {
-          const distance = signDistance(index, stations.length) - 8.5;
-          const top = pageTop(station);
-          stops.push([top - height * 0.62, distance - 2.5], [top + Math.min(station.offsetHeight * 0.5, height * 0.4), distance]);
-        });
-        stops.push([end, signDistance(stations.length - 1, stations.length) + 5]);
-        return [start, end];
+      besideText: true,
+      range(view) {
+        const top = pageTop(experience);
+        reach = margin(view) * 0.6;
+        return [top - view.height * (view.wide ? 0.5 : 0.3), top + experience.offsetHeight - view.height * 0.85];
       },
-      pose({ scroll, view }) {
-        const next = Math.max(1, stops.findIndex(([position]) => position > scroll));
-        const [from, to] = scroll >= stops.at(-1)[0] ? [stops.at(-2), stops.at(-1)] : [stops[next - 1], stops[next]];
-        const along = lerp(from[1], to[1], ease((scroll - from[0]) / Math.max(1, to[0] - from[0])));
-        const slope = (roadBend(along + 3) - roadBend(along + 1)) / 2;
-        return {
-          eye: [roadBend(along), 1.35, -Math.min(along, ROAD_LENGTH)],
-          yaw: Math.atan(slope) * 0.8,
-          pitch: 0.02,
-          shift: view.wide ? 0.44 : 0,
-          fog: 0.042,
-        };
+      // The path runs next to the text. Where there is only room for the text, the ruler takes its place.
+      arrange({ scroll, view, chapter }) {
+        if (!view.wide) return ruler(count, view, { progress: pageShare(scroll), reach, dark: true });
+        return path(count, view, { walked: ((scroll - chapter.start) / view.height) * 7, shift: 0.42 });
       },
     });
   }
 
-  const screen = find('.spotlight-screen img[data-mosaic]');
+  const screen = find('.spotlight-screen img');
   if (screen) {
     const section = screen.closest('.spotlight');
     const scrollPast = whileInView(screen);
     chapters.push(
       pictureChapter(screen, (view) => {
         if (!section.classList.contains('is-scene')) return scrollPast(view);
-        const top = pageTop(section) - 60;
-        return [top, top + section.offsetHeight - view.height + 60];
+        const top = pageTop(section) - HEADER;
+        return [top, top + section.offsetHeight - view.height + HEADER];
       }),
     );
   }
@@ -146,40 +132,39 @@ export function readChapters(count) {
   const contact = find('.contact');
   const quiet = find('#skills') ?? find('#projects') ?? find('#certifications');
   if (quiet) {
+    let reach = 0;
     chapters.push({
-      build: () => sea(count),
-      range: ({ height }) => [pageTop(quiet) - height * 0.45, pageTop(contact) - height],
-      pose: ({ view }) => ({ y: view.wide ? -2.5 : -2.9, z: -4.5, pitch: 0.16, wave: 0.42, fog: 0.05, strength: 0.85 }),
+      besideText: true,
+      range(view) {
+        reach = margin(view) * 0.6;
+        return [pageTop(quiet) - view.height * 0.3, pageTop(contact) - view.height * 0.62];
+      },
+      arrange: ({ scroll, view }) => ruler(count, view, { progress: pageShare(scroll), reach }),
     });
   }
 
-  let wordmarkHeight = 1;
+  // The ring comes back for the last screen.
   chapters.push({
-    build() {
-      const shape = letters(count, find('.hero h1').textContent.trim().split(/\s+/), { align: 'left' });
-      wordmarkHeight = shape.height;
-      return shape.blocks;
-    },
     range({ height }) {
-      const end = document.documentElement.scrollHeight - height;
+      const end = document.documentElement.scrollHeight - window.innerHeight;
       return [end - height * 0.06, end];
     },
-    pose({ view }) {
-      const halfHeight = LENS * 10;
-      const halfWidth = halfHeight * view.aspect;
-      const width = view.wide ? Math.min(halfWidth * 0.86, (halfHeight * 1.35) / wordmarkHeight) : halfWidth * 1.6;
-      return {
-        x: view.wide ? halfWidth * 0.4 : 0,
-        y: view.wide ? 0 : halfHeight * 0.46,
-        yaw: view.wide ? -0.34 : -0.16,
-        pitch: 0.06,
-        stretch: [width, width, width],
-        size: width,
-      };
+    arrange({ view, time }) {
+      const { width, height } = view;
+      const text = [...contact.querySelectorAll('.wrap > *')].map((element) => element.getBoundingClientRect());
+      const turned = time * 0.3;
+      if (width > height * 1.05) {
+        const left = Math.max(...text.map((box) => box.right));
+        const room = width - left;
+        const diameter = clamp(room * 0.95, 0, (height - HEADER) * 0.86);
+        return ring(count, view, { x: left + room / 2, y: (height + HEADER) / 2, diameter, yaw: 0.45, pitch: 0.2, turned });
+      }
+      const room = text[0].top - HEADER;
+      return ring(count, view, { x: width / 2, y: HEADER + room / 2, diameter: clamp(room * 1.05, 0, width * 0.92), yaw: 0.4, pitch: 0.4, turned });
     },
   });
 
-  return chapters.map((chapter) => ({ ...chapter, pose: (at) => ({ ...RESTING, ...chapter.pose(at) }) }));
+  return chapters;
 }
 
 /** Scroll positions for every chapter, in order and never overlapping. */

@@ -48,72 +48,24 @@ function revealGroups() {
   }
 }
 
-/** Counts the first number in each figure up from zero, keeping its text and format ("1,250 users"). */
-function countUp() {
-  for (const element of gsap.utils.toArray('.highlights dd').filter(isBelowScreen)) {
-    const text = element.textContent.trim();
-    const match = /\d[\d,]*(\.\d+)?/.exec(text);
-    if (!match) continue;
-    const decimals = match[1] ? match[1].length - 1 : 0;
-    const format = new Intl.NumberFormat('en-US', {
-      minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals,
-      useGrouping: match[0].includes(','),
-    });
-    const counter = { value: 0 };
-    const show = () => (element.textContent = text.replace(match[0], format.format(counter.value)));
-    gsap.to(counter, {
-      value: Number(match[0].replaceAll(',', '')),
-      duration: 1.4,
-      ease: 'power2.out',
-      onUpdate: show,
-      onComplete: () => (element.textContent = text),
-      scrollTrigger: { trigger: element, start: 'top bottom', once: true },
-    });
-  }
-}
-
-/** Section titles are set letter by letter. The whole title stays readable for assistive technology. */
+/** Section titles rise into place word by word. The whole title stays readable for assistive technology. */
 function setTitles() {
   for (const title of gsap.utils.toArray('h2').filter(isBelowScreen)) {
-    const split = SplitText.create(title, { type: 'words,chars', mask: 'words' });
-    gsap.from(split.chars, {
-      yPercent: 110,
-      rotate: 8,
-      duration: 0.9,
+    const split = SplitText.create(title, { type: 'words', mask: 'words' });
+    gsap.from(split.words, {
+      yPercent: 105,
+      duration: 1,
       ease: 'expo.out',
-      stagger: 0.025,
+      stagger: 0.06,
       scrollTrigger: { trigger: title, start: 'top 88%', once: true },
       onComplete: () => split.revert(),
     });
   }
 }
 
-/** The words of the name leave in different directions as the machine comes closer. */
-function partName() {
-  gsap.utils.toArray('.name-word').forEach((word, index) => {
-    gsap.to(word, {
-      xPercent: [-14, 22, -30][index % 3],
-      ease: 'none',
-      scrollTrigger: { trigger: '.hero', start: 'top top', end: () => `+=${window.innerHeight * 0.8}`, scrub: true },
-    });
-  });
-}
-
-/** Each label comes and goes with its number, instead of sliding across the next one. */
-function showLabels() {
-  for (const item of gsap.utils.toArray('.world .highlights dl > div')) {
-    const trigger = { trigger: item, scrub: true };
-    gsap
-      .timeline({ scrollTrigger: { ...trigger, start: 'top 45%', end: 'bottom 62%' } })
-      .fromTo(item.querySelector('dt'), { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'none' })
-      .to(item.querySelector('dt'), { opacity: 0, duration: 0.15, ease: 'none' }, 0.85);
-  }
-}
-
 /** Marks the section being read in the menu. */
 function markSection() {
-  for (const link of document.querySelectorAll('.site-header nav a')) {
+  for (const link of document.querySelectorAll('.menu a[href^="#"]')) {
     const section = document.querySelector(link.hash);
     ScrollTrigger.create({
       trigger: section,
@@ -138,10 +90,7 @@ export function startAnimations() {
     const stopSpotlight = startSpotlight();
     showProgress();
     revealGroups();
-    if (!document.documentElement.classList.contains('world')) countUp();
     setTitles();
-    partName();
-    showLabels();
     markSection();
     ScrollTrigger.refresh();
     const stopWorld = startWorld();

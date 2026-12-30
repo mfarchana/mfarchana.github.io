@@ -2,20 +2,19 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Certifications from '../components/Certifications.astro';
-import DotField from '../components/DotField.astro';
 import Experience from '../components/Experience.astro';
 import Header from '../components/Header.astro';
 import Projects from '../components/Projects.astro';
 import Skills from '../components/Skills.astro';
 import Spotlight from '../components/Spotlight.astro';
+import StillRing from '../components/StillRing.astro';
 import { cvPath } from '../lib/cv-file.js';
-import { findImage, mosaicUrl } from '../lib/images.js';
+import { findImage } from '../lib/images.js';
 import { formatRange, resume } from '../lib/resume.js';
 
 const { profile, summary, highlights, about, skills, experience, education, languages } = resume;
 const cvUrl = `/${cvPath(profile.name)}`;
 const photo = findImage(profile.photo);
-const photoMosaic = await mosaicUrl(photo);
 const hasBackground = education.length > 0 || languages.length > 0;
 
 const links = [
@@ -76,15 +75,14 @@ const schema = {
       <div class="wrap hero-copy">
         <h1>{profile.name.split(' ').map((word) => <Fragment><span class="name-word">{word}</span>{' '}</Fragment>)}</h1>
         <p class="headline">
-          {profile.headline.split(/(?<= \|) /).map((part) => <Fragment><span>{part}</span>{' '}</Fragment>)}
+          {profile.headline.split(/\s*\|\s*/).map((part) => <Fragment><span>{part}</span>{' '}</Fragment>)}
         </p>
         <div class="actions">
           <a class="button" href={cvUrl} download>Download CV</a>
           {profile.email && <a class="button button-outline" href={`mailto:${profile.email}`}>Email me</a>}
         </div>
       </div>
-      <DotField columns={72} rows={12} class="dot-field-wide" />
-      <DotField columns={24} rows={10} class="dot-field-narrow" />
+      <StillRing />
     </section>
 
     {
@@ -115,9 +113,8 @@ const schema = {
                 src={photo}
                 alt={`Portrait of ${profile.name}`}
                 widths={[320, 480, 608]}
-                sizes="(max-width: 760px) 90vw, 380px"
+                sizes="(max-width: 699px) 90vw, 460px"
                 class="portrait"
-                data-mosaic={photoMosaic}
               />
             )}
           </div>
@@ -131,7 +128,7 @@ const schema = {
     {
       (skills.length > 0 || hasBackground) && (
         <section id="skills" class="section" data-tone="light">
-          <div class="wrap veil">
+          <div class="wrap">
             {skills.length > 0 && <Skills resume={resume} />}
             {hasBackground && (
               <div class="background">
@@ -196,9 +193,11 @@ const schema = {
 
 <script>
   import '../scripts/motion.js';
+  import { closeMenuOnUse } from '../scripts/menu.js';
   import { openCertificatesInPlace } from '../scripts/certificates.js';
   import { connectSkills } from '../scripts/skills.js';
 
+  closeMenuOnUse();
   connectSkills();
   openCertificatesInPlace();
 </script>
