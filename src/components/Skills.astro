@@ -1,0 +1,53 @@
+---
+import { collectEvidence, findEvidence } from '../lib/evidence.js';
+
+const { resume } = Astro.props;
+const evidence = collectEvidence(resume);
+const used = new Set();
+const groups = resume.skills.map((group) => ({
+  category: group.category,
+  items: group.items.map((name) => {
+    const found = findEvidence(evidence, name);
+    found.forEach((index) => used.add(index));
+    return { name, found: found.join(' ') || undefined };
+  }),
+}));
+---
+
+<h2>Skills</h2>
+<div class="skills-layout">
+  <dl class="skills">
+    {
+      groups.map((group) => (
+        <div>
+          <dt>{group.category}</dt>
+          <dd>
+            <ul class="tags">
+              {group.items.map((item) => <li data-evidence={item.found}>{item.name}</li>)}
+            </ul>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  {/* Filled in by skills.js. Without it the list above is still complete. */}
+  <div class="evidence" hidden>
+    <div aria-live="polite">
+      <p class="evidence-skill"></p>
+      <ul>
+        {
+          evidence.map((item, index) =>
+            used.has(index) && (
+              <li data-index={index} hidden>
+                <span class="evidence-title">{item.title}</span>
+                <span class="organization">{[item.kind, item.detail].filter(Boolean).join(' · ')}</span>
+              </li>
+            ),
+          )
+        }
+      </ul>
+    </div>
+    <p class="evidence-hint">Pick a skill to see where it was used.</p>
+  </div>
+</div>

@@ -47,6 +47,38 @@
     "I deliver scalable, secure, and business-aligned solutions using .NET, Angular, SQL, cloud platforms, and Robotic Process Automation (RPA). My work spans enterprise systems, process automation, and digital strategy—turning complex challenges into impactful results.",
     "At Deloitte, I have driven initiatives that combine RPA with traditional development to automate processes, boost efficiency, and integrate systems seamlessly. I thrive in fast-paced, collaborative environments, translating client needs into actionable, innovative solutions that drive measurable value."
   ],
+  "spotlight": {
+    "title": "Smart Information Display (SID 4.0)",
+    "description": "A Laboratory Information Management System (LIMS) for the Quality Assurance Production Unit Cilacap at PT Pertamina Lubricants, built with React.js, Express.js and MySQL.",
+    "image": "static/sid-ce2bc7b2942ccd3296961ca7c6f63b54.png",
+    "imageAlt": "Login screen of SID 4.0 at Pertamina Lubricants",
+    "points": [
+      {
+        "title": "Quality checks",
+        "text": "Checks conformity to specification, with custom notifications for each process."
+      },
+      {
+        "title": "Traceable approvals",
+        "text": "Multilevel authorization and verification, with traceable records."
+      },
+      {
+        "title": "Automatic reports",
+        "text": "Reports are generated automatically."
+      },
+      {
+        "title": "Viscosity calculator",
+        "text": "Calculates the kinematic viscosity of lubricant blends based on ASTM D7152, integrated with the production process."
+      },
+      {
+        "title": "Blendic",
+        "text": "Predicts kinematic viscosity changes caused by raw material variations."
+      },
+      {
+        "title": "Connected systems",
+        "text": "Integrated with Pertamina's SiAP (Sistem Administrasi Pertamina), with IoT for energy efficiency."
+      }
+    ]
+  },
   "skills": [
     {
       "category": "Backend",
@@ -160,6 +192,7 @@
       ],
       "tech": [
         "React.js",
+        "JavaScript",
         "Material UI",
         "Express.js",
         "Prisma ORM",

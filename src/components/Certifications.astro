@@ -9,7 +9,18 @@ const rows = await Promise.all(
     const image = findImage(certification.image);
     // The scan is only downloaded when someone opens it.
     const scan = image && (await getImage({ src: image, width: Math.min(image.width, 1600), format: 'webp' }));
-    return { ...certification, link: certification.url || scan?.src };
+    return {
+      ...certification,
+      link: certification.url || scan?.src,
+      // Read by certificates.js to show the scan on top of the page.
+      scan: !certification.url && scan && {
+        'data-scan': '',
+        'data-name': certification.name,
+        'data-detail': [certification.issuer, formatDate(certification.date)].filter(Boolean).join(' · '),
+        'data-width': scan.attributes.width,
+        'data-height': scan.attributes.height,
+      },
+    };
   }),
 );
 ---
@@ -27,11 +38,26 @@ const rows = await Promise.all(
               {row.issuer && <span class="organization">{row.issuer}</span>}
             </span>
             {row.link && (
-              <a href={row.link} aria-label={`View certificate: ${row.name}`}>View</a>
+              <a href={row.link} aria-label={`View certificate: ${row.name}`} {...row.scan}>View</a>
             )}
           </li>
         ))
       }
     </ul>
   </div>
+
+  <dialog class="scan" aria-label="Certificate">
+    <div class="scan-card">
+      <div class="scan-front" aria-hidden="true">
+        <p class="scan-name" data-part="name"></p>
+        <p data-part="detail"></p>
+      </div>
+    </div>
+    <div class="scan-bar">
+      <p data-part="caption" aria-live="polite"></p>
+      <button type="button" class="button button-small button-outline" data-part="previous">Previous</button>
+      <button type="button" class="button button-small button-outline" data-part="next">Next</button>
+      <button type="button" class="button button-small" data-part="close" autofocus>Close</button>
+    </div>
+  </dialog>
 </section>

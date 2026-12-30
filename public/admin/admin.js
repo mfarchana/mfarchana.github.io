@@ -43,6 +43,13 @@
     { key: 'photo', label: 'Photo path', hint: 'Used by the website and the CV. A new photo shows on the CV after you publish.' },
   ];
 
+  const SPOTLIGHT_FIELDS = [
+    { key: 'title', label: 'Project name', hint: 'Leave this empty to hide the section.' },
+    { key: 'image', label: 'Screenshot path', hint: IMAGE_HINT },
+    { key: 'imageAlt', label: 'What the screenshot shows', wide: true, hint: 'Read aloud to visitors who cannot see it.' },
+    { key: 'description', label: 'Description', type: 'textarea', wide: true },
+  ];
+
   const INCLUDE_IN_CV = { key: 'cv', label: 'Include in ATS CV', type: 'checkbox', fallback: true };
 
   const LISTS = {
@@ -54,6 +61,15 @@
       ],
       title: (item) => item.value,
       sub: (item) => item.label,
+    },
+    points: {
+      noun: 'point',
+      fields: [
+        { key: 'title', label: 'Title' },
+        { key: 'text', label: 'Text', type: 'textarea', wide: true },
+      ],
+      title: (item) => item.title,
+      sub: (item) => item.text,
     },
     socials: {
       noun: 'social link',
@@ -166,6 +182,7 @@
   const SECTIONS = [
     { id: 'profile', label: 'Profile' },
     { id: 'summary', label: 'Summary & about' },
+    { id: 'spotlight', label: 'Spotlight project' },
     { id: 'skills', label: 'Skills', list: 'skills' },
     { id: 'experience', label: 'Experience', list: 'experience' },
     { id: 'education', label: 'Education', list: 'education' },
@@ -315,12 +332,15 @@
     const source = isObject(raw) ? raw : {};
     const profile = normalizeFields(source.profile, PROFILE_FIELDS);
     profile.socials = normalizeList(isObject(source.profile) ? source.profile.socials : [], 'socials');
+    const spotlight = normalizeFields(source.spotlight, SPOTLIGHT_FIELDS);
+    spotlight.points = normalizeList(isObject(source.spotlight) ? source.spotlight.points : [], 'points');
     return {
       meta: { version: 1, updatedAt: toText(isObject(source.meta) ? source.meta.updatedAt : '') },
       profile,
       summary: toText(source.summary),
       highlights: normalizeList(source.highlights, 'highlights'),
       about: toTextList(source.about),
+      spotlight,
       skills: normalizeList(source.skills, 'skills'),
       experience: normalizeList(source.experience, 'experience'),
       education: normalizeList(source.education, 'education'),
@@ -568,6 +588,17 @@
       h('h2', { class: 'subhead' }, 'Key numbers'),
       h('p', { class: 'hint' }, `${WEBSITE_ONLY} They appear just below your name on the homepage.`),
       ...renderList(state.data.highlights, 'highlights'),
+    ];
+  }
+
+  function renderSpotlight() {
+    const { grid } = renderFields(state.data.spotlight, SPOTLIGHT_FIELDS, () => changed());
+    return [
+      sectionHead('Spotlight project', 'One project shown large on the homepage, below your experience. It is not on the CV.'),
+      h('div', { class: 'card' }, grid),
+      h('h2', { class: 'subhead' }, 'Points'),
+      h('p', { class: 'hint' }, 'What the project does. Five or six short points work best.'),
+      ...renderList(state.data.spotlight.points, 'points'),
     ];
   }
 
@@ -1087,6 +1118,7 @@
     let content;
     if (section.id === 'profile') content = renderProfile();
     else if (section.id === 'summary') content = renderSummary();
+    else if (section.id === 'spotlight') content = renderSpotlight();
     else if (section.id === 'cv') content = renderCvSection();
     else if (section.id === 'publish') content = renderPublishSection();
     else content = renderListSection(section);
@@ -1135,7 +1167,8 @@
     state.live = live ? serialize(live) : null;
 
     const draft = storage.readJson(STORE.draft);
-    state.data = draft ? normalize(draft) : live || normalize({});
+    // A draft saved before a new part of the data existed takes that part from the live file.
+    state.data = draft ? normalize({ ...live, ...draft }) : live || normalize({});
 
     window.addEventListener('hashchange', showSectionFromHash);
     showSectionFromHash();

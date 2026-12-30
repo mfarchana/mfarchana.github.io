@@ -10,6 +10,7 @@ export const resume = {
   summary: data.summary ?? '',
   highlights: list(data.highlights),
   about: list(data.about),
+  spotlight: { ...data.spotlight, points: list(data.spotlight?.points) },
   skills: list(data.skills).filter((group) => list(group.items).length > 0),
   experience: list(data.experience),
   education: list(data.education),

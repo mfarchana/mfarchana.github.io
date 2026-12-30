@@ -6,6 +6,8 @@ import DotField from '../components/DotField.astro';
 import Experience from '../components/Experience.astro';
 import Header from '../components/Header.astro';
 import Projects from '../components/Projects.astro';
+import Skills from '../components/Skills.astro';
+import Spotlight from '../components/Spotlight.astro';
 import { cvPath } from '../lib/cv-file.js';
 import { findImage } from '../lib/images.js';
 import { formatRange, resume } from '../lib/resume.js';
@@ -111,28 +113,13 @@ const schema = {
     }
 
     {experience.length > 0 && <Experience jobs={experience} />}
+    {resume.spotlight.title && <Spotlight spotlight={resume.spotlight} />}
 
     {
       (skills.length > 0 || hasBackground) && (
         <section id="skills" class="section section-tint">
           <div class="wrap">
-            {skills.length > 0 && (
-              <>
-                <h2>Skills</h2>
-                <dl class="skills">
-                  {skills.map((group) => (
-                    <div>
-                      <dt>{group.category}</dt>
-                      <dd>
-                        <ul class="tags">
-                          {group.items.map((item) => <li>{item}</li>)}
-                        </ul>
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </>
-            )}
+            {skills.length > 0 && <Skills resume={resume} />}
             {hasBackground && (
               <div class="background">
                 {education.length > 0 && (
@@ -196,4 +183,9 @@ const schema = {
 
 <script>
   import '../scripts/motion.js';
+  import { openCertificatesInPlace } from '../scripts/certificates.js';
+  import { connectSkills } from '../scripts/skills.js';
+
+  connectSkills();
+  openCertificatesInPlace();
 </script>

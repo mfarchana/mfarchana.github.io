@@ -189,6 +189,8 @@ a:hover {
 /* ---------- header ---------- */
 .site-header,
 .hero,
+.spotlight,
+.scan,
 .contact {
   --focus: var(--cream);
 }
@@ -476,6 +478,29 @@ a:hover {
   font-size: 0.9375rem;
 }
 
+.tags li:has(button) {
+  padding: 0;
+}
+
+.tags button {
+  padding: 3px 10px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tags button:hover {
+  background: var(--blush);
+}
+
+.tags button[aria-pressed='true'] {
+  background: var(--olive);
+  color: #ffffff;
+}
+
 .chapter .tags {
   margin-top: 22px;
 }
@@ -680,15 +705,226 @@ a:hover {
   }
 }
 
+/* ---------- spotlight ---------- */
+.spotlight {
+  padding-block: clamp(56px, 8vw, 104px);
+  overflow: clip;
+  background: var(--olive);
+  color: #ffffff;
+}
+
+.spotlight-grid {
+  display: grid;
+  gap: 32px clamp(32px, 5vw, 72px);
+}
+
+.spotlight h2 {
+  color: var(--cream);
+}
+
+.spotlight h2 + p {
+  max-width: 60ch;
+  margin-top: 16px;
+}
+
+.spotlight-points {
+  border-bottom: 1px solid var(--sage);
+}
+
+.spotlight details {
+  border-top: 1px solid var(--sage);
+}
+
+.spotlight summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-block: 9px;
+  font-weight: 650;
+  list-style: none;
+  cursor: pointer;
+}
+
+.spotlight summary::-webkit-details-marker {
+  display: none;
+}
+
+.spotlight summary::before {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--cream);
+  background: var(--cream);
+  content: '';
+}
+
+.spotlight details p {
+  max-width: 52ch;
+  padding: 0 0 14px 26px;
+}
+
+.spotlight-view {
+  padding: 0 20px 20px 0; /* room for the two sheets */
+  perspective: 1400px;
+}
+
+/* Two plain sheets lie under the screenshot. They spread apart while it is tilted. */
+.spotlight-screen {
+  position: relative;
+  transform: rotateX(calc(var(--tilt, 0) * 50deg)) rotateZ(calc(var(--tilt, 0) * -24deg)) scale(calc(1 - var(--tilt, 0) * 0.12));
+  transform-style: preserve-3d;
+}
+
+.spotlight-screen img {
+  position: relative;
+  width: 100%;
+  border-radius: 6px;
+}
+
+.spotlight-screen::before,
+.spotlight-screen::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  content: '';
+}
+
+.spotlight-screen::before {
+  background: var(--terracotta);
+  transform: translate3d(20px, 20px, calc(-2px - var(--tilt, 0) * 150px));
+}
+
+.spotlight-screen::after {
+  background: var(--blush);
+  transform: translate3d(10px, 10px, calc(-1px - var(--tilt, 0) * 75px));
+}
+
+@media (min-width: 1000px) {
+  .spotlight-grid {
+    grid-template-areas:
+      'copy view'
+      'points view';
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    row-gap: 28px;
+  }
+
+  .spotlight-copy {
+    grid-area: copy;
+  }
+
+  .spotlight-points {
+    grid-area: points;
+  }
+
+  /* The text keeps the page's left edge; the screenshot may use the empty space on the right. */
+  .spotlight-view {
+    grid-area: view;
+    align-self: center;
+    margin-right: calc(-1 * clamp(0px, 50vw - 600px, 140px));
+  }
+}
+
+/* The scene, set up by spotlight.js: the section stays in view while its points open one by one. */
+@media (min-width: 1000px) {
+  .spotlight.is-scene {
+    height: calc(100svh + 1500px);
+    padding: 0;
+  }
+
+  .is-scene .spotlight-stage {
+    position: sticky;
+    top: 60px;
+    display: grid;
+    align-items: center;
+    height: calc(100svh - 60px);
+  }
+
+  /* Room for the longest open point, so the list does not move the rest around. */
+  .is-scene .spotlight-points {
+    min-height: 372px;
+    border-bottom: 0;
+  }
+
+  .is-scene summary::before {
+    background: transparent;
+    transition: background-color 0.3s;
+  }
+
+  .is-scene .is-reached summary::before {
+    background: var(--cream);
+  }
+
+  .is-scene details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 0.35s,
+      content-visibility 0.35s allow-discrete;
+    interpolate-size: allow-keywords;
+  }
+
+  .is-scene details[open]::details-content {
+    block-size: auto;
+  }
+
+  .is-measuring details::details-content {
+    transition: none;
+  }
+}
+
 /* ---------- skills, education, languages ---------- */
-.skills {
+.skills-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: 32px 56px;
   margin-top: 32px;
+}
+
+.evidence {
+  position: sticky;
+  top: 92px;
+  padding: 20px 22px;
+  border-radius: 6px;
+  background: var(--olive);
+  color: #ffffff;
+}
+
+.evidence .organization {
+  color: inherit;
+}
+
+.evidence-skill {
+  font-size: 1.375rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.evidence li {
+  margin-top: 12px;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.evidence li span {
+  display: block;
+}
+
+.evidence-title {
+  font-weight: 650;
+}
+
+.evidence-hint {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--sage);
+  font-size: 0.875rem;
 }
 
 .skills > div {
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-  gap: 10px 72px;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 10px 32px;
   padding-block: 16px;
   border-top: 1px solid var(--sage-light);
 }
@@ -757,6 +993,80 @@ a:hover {
 .certification-name .organization {
   display: block;
   font-size: 0.9375rem;
+}
+
+/* A certificate opens as a title card that turns over to show the scan. */
+.scan {
+  --scan-fit: min(92vw, 78svh * var(--scan-width, 4) / var(--scan-height, 3), var(--scan-width, 4) * 1px);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  color: #ffffff;
+  perspective: 1800px;
+}
+
+.scan::backdrop {
+  background: rgb(43 46 36 / 0.92);
+}
+
+.scan-card {
+  position: relative;
+  width: var(--scan-fit);
+  aspect-ratio: var(--scan-width, 4) / var(--scan-height, 3);
+  margin-inline: auto;
+  transform-style: preserve-3d;
+}
+
+.scan-card.is-turned {
+  transform: rotateY(180deg);
+}
+
+.scan-front,
+.scan-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  backface-visibility: hidden;
+}
+
+.scan-front {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  padding: 24px;
+  background: var(--olive);
+  text-align: center;
+}
+
+.scan-name {
+  color: var(--cream);
+  font-size: 1.5rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.scan-card img {
+  background: #ffffff;
+  transform: rotateY(180deg);
+}
+
+.scan-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: min(92vw, 720px);
+  margin: 18px auto 0;
+}
+
+.scan-bar p {
+  flex: 1 1 220px;
 }
 
 /* ---------- contact ---------- */
@@ -832,8 +1142,31 @@ a:hover {
 
   .chapter,
   .role,
-  .skills > div {
+  .skills > div,
+  .skills-layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Stays in reach at the bottom of the screen while tapping through the skills. */
+  .evidence {
+    top: auto;
+    bottom: 12px;
+    max-height: 38svh;
+    padding: 14px 18px;
+    overflow-y: auto;
+  }
+
+  .scan-bar p {
+    flex-basis: 100%;
+  }
+
+  .evidence li {
+    margin-top: 8px;
+  }
+
+  .evidence-hint {
+    margin-top: 10px;
+    padding-top: 8px;
   }
 
   .chapter {
@@ -884,9 +1217,29 @@ a:hover {
     visibility: visible !important;
     transform: none !important;
   }
+
+  .spotlight details::details-content {
+    block-size: auto !important;
+    content-visibility: visible !important;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .scan-card.is-turned {
+    transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .evidence li {
+    animation: evidence-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @keyframes evidence-in {
+    from {
+      opacity: 0;
+      transform: translateX(16px);
+    }
+  }
+
   html {
     scroll-behavior: smooth;
   }

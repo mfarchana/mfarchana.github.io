@@ -4,6 +4,7 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { pinExperience } from './experience-timeline.js';
 import { startHero } from './hero.js';
+import { startSpotlight } from './spotlight.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -29,17 +30,20 @@ function showProgress() {
   gsap.fromTo('.scroll-progress', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: true } });
 }
 
-/** Rows and cards rise into place once. Anything already on screen is left alone, so nothing flickers. */
+/**
+ * Rows and cards rise into place once. Anything already on screen is left alone, so nothing flickers.
+ * They are only transparent until then, not hidden, so the Tab key still reaches what is inside.
+ */
 function revealGroups() {
   for (const selector of REVEAL_GROUPS) {
     const items = gsap.utils.toArray(selector).filter(isBelowScreen);
     if (items.length === 0) continue;
-    gsap.set(items, { autoAlpha: 0, y: 28 });
+    gsap.set(items, { opacity: 0, y: 28 });
     ScrollTrigger.batch(items, {
       start: 'top 92%',
       once: true,
       onEnter: (batch) =>
-        gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power2.out', stagger: 0.07, clearProps: 'all' }),
+        gsap.to(batch, { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out', stagger: 0.07, clearProps: 'all' }),
     });
   }
 }
@@ -92,6 +96,7 @@ export function startAnimations() {
     const stopSmoothScroll = smoothScroll();
     const stopHero = startHero();
     const unpinExperience = pinExperience();
+    const stopSpotlight = startSpotlight();
     showProgress();
     revealGroups();
     countUp();
@@ -102,6 +107,7 @@ export function startAnimations() {
       stopSmoothScroll();
       stopHero();
       unpinExperience();
+      stopSpotlight();
     };
   });
 }
