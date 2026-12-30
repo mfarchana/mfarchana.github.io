@@ -112,6 +112,7 @@
         { key: 'tech', label: 'Technologies', type: 'tags', wide: true, hint: `${WEBSITE_ONLY} Separate with commas.` },
         { key: 'logo', label: 'Logo path', wide: true, hint: `${IMAGE_HINT} It is shown on a white background.` },
         { key: 'image', label: 'Image path', wide: true, hint: 'Shown when the role is opened, and on the card if it is shown under Projects.' },
+        { key: 'moreImages', label: 'More image paths', type: 'lines', wide: true, hint: `${WEBSITE_ONLY} Optional. One path per line, shown next to the first image.` },
         { key: 'imageCaption', label: 'Text below the image', wide: true, hint: `${WEBSITE_ONLY} Optional.` },
       ],
       title: (item) => item.role,

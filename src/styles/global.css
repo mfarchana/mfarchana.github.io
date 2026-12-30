@@ -775,7 +775,7 @@ a {
   margin-bottom: 72px;
   border-radius: var(--radius);
   object-fit: cover;
-  object-position: 80% 50%;
+  object-position: 50% 20%;
 }
 
 .about-card {
@@ -954,6 +954,19 @@ figcaption {
   object-fit: cover;
 }
 
+/* Several pictures are shown whole, next to each other and equally high. */
+.is-gallery {
+  display: flex;
+  gap: 14px;
+}
+
+.is-gallery .job-picture {
+  flex: var(--ratio) 1 0;
+  min-width: 0;
+  max-height: none;
+  aspect-ratio: var(--ratio);
+}
+
 .tags {
   display: flex;
   flex-wrap: wrap;
@@ -983,6 +996,10 @@ figcaption {
     grid-template-columns: minmax(0, 1fr) 340px;
   }
 
+  .job-panel:has(.is-gallery) {
+    grid-template-columns: minmax(0, 1fr) min(62%, 660px);
+  }
+
   .job-side .logo {
     justify-self: stretch;
     width: calc(100% - 56px);
@@ -991,6 +1008,14 @@ figcaption {
 }
 
 @media (max-width: 699px) {
+  .is-gallery {
+    flex-direction: column;
+  }
+
+  .is-gallery .job-picture {
+    flex: none;
+  }
+
   .job summary {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 2px 16px;

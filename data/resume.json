@@ -15,8 +15,8 @@
     "photo": "static/aan2-7b380e60e34a0119bfaa98f5f99f1145.png",
     "heroPhoto": "static/hero-person.webp",
     "heroBackground": "static/hero-room.jpg",
-    "aboutPhoto": "static/aanDU-44820aeaff36bf888dd1ed9874d8ff4c.jpg",
-    "aboutPhotoAlt": "Teaching mobile programming to new students at Doscom University",
+    "aboutPhoto": "static/about-portrait.jpg",
+    "aboutPhotoAlt": "Portrait of Mochamad Farchan Ardiatama",
     "socials": [
       {
         "label": "LinkedIn",
@@ -131,7 +131,8 @@
       "tech": [],
       "logo": "static/logo-ojk.png",
       "image": "",
-      "imageCaption": ""
+      "imageCaption": "",
+      "moreImages": []
     },
     {
       "role": "Senior Associate, Digital Transformation",
@@ -166,7 +167,8 @@
       ],
       "logo": "static/logo-deloitte.png",
       "image": "",
-      "imageCaption": ""
+      "imageCaption": "",
+      "moreImages": []
     },
     {
       "role": "Associate, Digital Transformation",
@@ -197,7 +199,8 @@
       ],
       "logo": "static/logo-deloitte.png",
       "image": "",
-      "imageCaption": ""
+      "imageCaption": "",
+      "moreImages": []
     },
     {
       "role": "Full Stack Developer",
@@ -231,7 +234,8 @@
       ],
       "logo": "static/logo-pertamina-lubricants.png",
       "image": "static/sid-ce2bc7b2942ccd3296961ca7c6f63b54.png",
-      "imageCaption": "Login screen of SID 4.0 at Pertamina Lubricants"
+      "imageCaption": "Login screen of SID 4.0 at Pertamina Lubricants",
+      "moreImages": []
     },
     {
       "role": "Awardee, Fresh Graduate Digital Talent: Big Data Using Python",
@@ -253,7 +257,8 @@
       "tech": [],
       "logo": "static/logo-digitalent.png",
       "image": "",
-      "imageCaption": ""
+      "imageCaption": "",
+      "moreImages": []
     },
     {
       "role": "Mobile Application Developer",
@@ -275,7 +280,8 @@
       "tech": [],
       "logo": "",
       "image": "static/mtelemedis-136e78465cc80968e40d4bc3e7f42232.png",
-      "imageCaption": ""
+      "imageCaption": "",
+      "moreImages": []
     },
     {
       "role": "Mobile Application Developer",
@@ -296,7 +302,8 @@
       "tech": [],
       "logo": "static/logo-taspen.png",
       "image": "static/taspen-c4162a2427b0b1d7be598dc88a8a85bf.jpg",
-      "imageCaption": ""
+      "imageCaption": "",
+      "moreImages": []
     },
     {
       "role": "Mobile Application Developer",
@@ -317,7 +324,8 @@
       "tech": [],
       "logo": "static/logo-bpbd-semarang.png",
       "image": "",
-      "imageCaption": ""
+      "imageCaption": "",
+      "moreImages": []
     },
     {
       "role": "Computer Lab Assistant",
@@ -339,7 +347,8 @@
       "tech": [],
       "logo": "static/logo-udinus.png",
       "image": "static/labdas-a09cf73041c7a055906c04684c8ff48a.jpeg",
-      "imageCaption": ""
+      "imageCaption": "",
+      "moreImages": []
     },
     {
       "role": "Mobile Application Developer",
@@ -361,7 +370,8 @@
       "tech": [],
       "logo": "",
       "image": "",
-      "imageCaption": ""
+      "imageCaption": "",
+      "moreImages": []
     },
     {
       "role": "Instructor",
@@ -382,7 +392,10 @@
       "tech": [],
       "logo": "static/logo-udinus.png",
       "image": "static/aanDU-44820aeaff36bf888dd1ed9874d8ff4c.jpg",
-      "imageCaption": ""
+      "imageCaption": "Teaching mobile programming to new students at Doscom University",
+      "moreImages": [
+        "static/doscom-university.jpg"
+      ]
     },
     {
       "role": "Network Technician",
@@ -404,7 +417,8 @@
       "tech": [],
       "logo": "static/logo-sinergy.png",
       "image": "static/btn-79b74a849a4979f6f973a07cc5b799ac.jpeg",
-      "imageCaption": ""
+      "imageCaption": "",
+      "moreImages": []
     }
   ],
   "education": [

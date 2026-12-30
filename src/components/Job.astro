@@ -9,8 +9,8 @@ const { job, level = 'h3', open = false } = Astro.props;
 const Title = level;
 // The organization is named in the row above, so its logo is decorative.
 const logo = logoOf(job);
-const picture = findImage(job.image);
-const panelLogo = !picture && logo;
+const pictures = [job.image, ...(job.moreImages ?? [])].map(findImage).filter(Boolean);
+const panelLogo = pictures.length === 0 && logo;
 const texts = [job.summary, ...job.bullets].filter(Boolean);
 ---
 
@@ -26,12 +26,23 @@ const texts = [job.summary, ...job.bullets].filter(Boolean);
   </summary>
   <div class="job-panel" data-tone="dark">
     <ul class="bullets">{texts.map((text) => <li>{text}</li>)}</ul>
-    {(panelLogo || picture || job.tech.length > 0) && (
+    {(panelLogo || pictures.length > 0 || job.tech.length > 0) && (
       <div class="job-side">
         {panelLogo && <Image {...panelLogo} />}
-        {picture && (
+        {pictures.length > 0 && (
           <figure>
-            <Image src={picture} alt="" widths={[320, 640]} sizes="(max-width: 859px) 84vw, 340px" class="job-picture" />
+            <div class:list={['job-pictures', { 'is-gallery': pictures.length > 1 }]}>
+              {pictures.map((picture) => (
+                <Image
+                  src={picture}
+                  alt=""
+                  widths={[320, 640]}
+                  sizes="(max-width: 859px) 84vw, 400px"
+                  class="job-picture"
+                  style={`--ratio: ${picture.width / picture.height}`}
+                />
+              ))}
+            </div>
             {job.imageCaption && <figcaption class="muted">{job.imageCaption}</figcaption>}
           </figure>
         )}
