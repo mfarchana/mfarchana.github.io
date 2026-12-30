@@ -1,12 +1,12 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
-import { pinExperience } from './experience-timeline.js';
-import { startHero } from './hero.js';
 import { startSpotlight } from './spotlight.js';
+import { startWorld } from './world/world.js';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const REVEAL_GROUPS = ['.skills > div', '.background > div', '.project', '.certifications li'];
 
@@ -73,17 +73,58 @@ function countUp() {
   }
 }
 
-/** The portrait drifts slightly slower than the text beside it. */
-function driftPortrait() {
-  if (!document.querySelector('.portrait')) return;
-  gsap.fromTo(
-    '.portrait',
-    { y: 36 },
-    { y: -36, ease: 'none', scrollTrigger: { trigger: '.about', start: 'top bottom', end: 'bottom top', scrub: true } },
-  );
+/** Section titles are set letter by letter. The whole title stays readable for assistive technology. */
+function setTitles() {
+  for (const title of gsap.utils.toArray('h2').filter(isBelowScreen)) {
+    const split = SplitText.create(title, { type: 'words,chars', mask: 'words' });
+    gsap.from(split.chars, {
+      yPercent: 110,
+      rotate: 8,
+      duration: 0.9,
+      ease: 'expo.out',
+      stagger: 0.025,
+      scrollTrigger: { trigger: title, start: 'top 88%', once: true },
+      onComplete: () => split.revert(),
+    });
+  }
 }
 
-/** Pinning makes the page longer, so a link such as /#skills has to be followed again. */
+/** The words of the name leave in different directions as the machine comes closer. */
+function partName() {
+  gsap.utils.toArray('.name-word').forEach((word, index) => {
+    gsap.to(word, {
+      xPercent: [-14, 22, -30][index % 3],
+      ease: 'none',
+      scrollTrigger: { trigger: '.hero', start: 'top top', end: () => `+=${window.innerHeight * 0.8}`, scrub: true },
+    });
+  });
+}
+
+/** Each label comes and goes with its number, instead of sliding across the next one. */
+function showLabels() {
+  for (const item of gsap.utils.toArray('.world .highlights dl > div')) {
+    const trigger = { trigger: item, scrub: true };
+    gsap
+      .timeline({ scrollTrigger: { ...trigger, start: 'top 45%', end: 'bottom 62%' } })
+      .fromTo(item.querySelector('dt'), { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'none' })
+      .to(item.querySelector('dt'), { opacity: 0, duration: 0.15, ease: 'none' }, 0.85);
+  }
+}
+
+/** Marks the section being read in the menu. */
+function markSection() {
+  for (const link of document.querySelectorAll('.site-header nav a')) {
+    const section = document.querySelector(link.hash);
+    ScrollTrigger.create({
+      trigger: section,
+      start: 'top 55%',
+      end: 'bottom 55%',
+      onToggle: ({ isActive }) => (isActive ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current')),
+    });
+  }
+}
+
+/** Scenes can make the page longer, so a link such as /#skills has to be followed again. */
 function restoreLinkedSection() {
   const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
   const navigation = performance.getEntriesByType('navigation')[0];
@@ -94,20 +135,21 @@ export function startAnimations() {
   // Everything inside is undone if the visitor turns on reduced motion while the page is open.
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     const stopSmoothScroll = smoothScroll();
-    const stopHero = startHero();
-    const unpinExperience = pinExperience();
     const stopSpotlight = startSpotlight();
     showProgress();
     revealGroups();
-    countUp();
-    driftPortrait();
+    if (!document.documentElement.classList.contains('world')) countUp();
+    setTitles();
+    partName();
+    showLabels();
+    markSection();
     ScrollTrigger.refresh();
+    const stopWorld = startWorld();
     restoreLinkedSection();
     return () => {
       stopSmoothScroll();
-      stopHero();
-      unpinExperience();
       stopSpotlight();
+      stopWorld();
     };
   });
 }

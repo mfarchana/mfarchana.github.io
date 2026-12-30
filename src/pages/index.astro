@@ -9,12 +9,13 @@ import Projects from '../components/Projects.astro';
 import Skills from '../components/Skills.astro';
 import Spotlight from '../components/Spotlight.astro';
 import { cvPath } from '../lib/cv-file.js';
-import { findImage } from '../lib/images.js';
+import { findImage, mosaicUrl } from '../lib/images.js';
 import { formatRange, resume } from '../lib/resume.js';
 
 const { profile, summary, highlights, about, skills, experience, education, languages } = resume;
 const cvUrl = `/${cvPath(profile.name)}`;
 const photo = findImage(profile.photo);
+const photoMosaic = await mosaicUrl(photo);
 const hasBackground = education.length > 0 || languages.length > 0;
 
 const links = [
@@ -32,52 +33,61 @@ const profileLinks = [
   { label: 'GitHub', url: profile.github },
 ].filter((link, index, all) => link.url && all.findIndex((other) => other.url === link.url) === index);
 
+const currentJobs = experience.filter((job) => job.current);
 const schema = {
   '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: profile.name,
-  jobTitle: profile.headline,
-  url: Astro.site?.href,
-  email: profile.email ? `mailto:${profile.email}` : undefined,
-  sameAs: profileLinks.map((link) => link.url),
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': 'Person',
+    name: profile.name,
+    description: summary,
+    jobTitle: profile.headline,
+    url: Astro.site?.href,
+    image: photo ? new URL(photo.src, Astro.site).href : undefined,
+    email: profile.email ? `mailto:${profile.email}` : undefined,
+    homeLocation: profile.location ? { '@type': 'Place', name: profile.location } : undefined,
+    worksFor: currentJobs.length > 0 ? currentJobs.map((job) => ({ '@type': 'Organization', name: job.company })) : undefined,
+    alumniOf: education.map((school) => ({ '@type': 'EducationalOrganization', name: school.school })),
+    knowsAbout: skills.flatMap((group) => group.items),
+    sameAs: profileLinks.map((link) => link.url),
+  },
 };
 ---
 
 <Base title={[profile.name, profile.headline].filter(Boolean).join(': ')} description={summary} schema={schema}>
   <script is:inline>
-    // Decides before the first paint whether the hero gets the 3D scene, so its height never changes later.
-    // Reduced motion, data saver, very small devices and browsers without WebGL 2 keep the still image.
+    // Decides before the first paint whether the page is laid out around the 3D scene, so nothing jumps later.
+    // Reduced motion, data saver, very small devices and browsers without WebGL 2 get the still version.
     if (
       matchMedia('(prefers-reduced-motion: no-preference)').matches &&
       'WebGL2RenderingContext' in window &&
       !navigator.connection?.saveData &&
       (navigator.deviceMemory ?? 8) > 2
     ) {
-      document.documentElement.classList.add('hero-3d');
+      document.documentElement.classList.add('world');
+      document.documentElement.dataset.tone = 'dark';
     }
   </script>
   <a class="skip-link" href="#main">Skip to content</a>
   <Header name={profile.name} cvUrl={cvUrl} links={links} />
 
   <main id="main">
-    <section id="top" class="hero">
-      <div class="hero-stage">
-        <div class="wrap hero-copy">
-          <h1>{profile.name}</h1>
-          <p class="headline">{profile.headline}</p>
-          <div class="actions">
-            <a class="button" href={cvUrl} download>Download CV</a>
-            {profile.email && <a class="button button-outline" href={`mailto:${profile.email}`}>Email me</a>}
-          </div>
+    <section id="top" class="hero" data-tone="dark">
+      <div class="wrap hero-copy">
+        <h1>{profile.name.split(' ').map((word) => <Fragment><span class="name-word">{word}</span>{' '}</Fragment>)}</h1>
+        <p class="headline">{profile.headline}</p>
+        <div class="actions">
+          <a class="button" href={cvUrl} download>Download CV</a>
+          {profile.email && <a class="button button-outline" href={`mailto:${profile.email}`}>Email me</a>}
         </div>
-        <DotField columns={72} rows={12} class="dot-field-wide" />
-        <DotField columns={24} rows={10} class="dot-field-narrow" />
       </div>
+      <DotField columns={72} rows={12} class="dot-field-wide" />
+      <DotField columns={24} rows={10} class="dot-field-narrow" />
     </section>
 
     {
       highlights.length > 0 && (
-        <section class="highlights" aria-label="Key numbers">
+        <section class="highlights" data-tone="dark" aria-label="Key numbers">
           <dl class="wrap">
             {highlights.map((item) => (
               <div>
@@ -92,7 +102,7 @@ const schema = {
 
     {
       about.length > 0 && (
-        <section id="about" class="section">
+        <section id="about" class="section" data-tone="light">
           <div class="wrap about">
             <div class="about-text">
               <h2>About</h2>
@@ -105,6 +115,7 @@ const schema = {
                 widths={[320, 480, 608]}
                 sizes="(max-width: 760px) 90vw, 380px"
                 class="portrait"
+                data-mosaic={photoMosaic}
               />
             )}
           </div>
@@ -117,8 +128,8 @@ const schema = {
 
     {
       (skills.length > 0 || hasBackground) && (
-        <section id="skills" class="section section-tint">
-          <div class="wrap">
+        <section id="skills" class="section" data-tone="light">
+          <div class="wrap veil">
             {skills.length > 0 && <Skills resume={resume} />}
             {hasBackground && (
               <div class="background">
@@ -162,7 +173,7 @@ const schema = {
     {resume.certifications.length > 0 && <Certifications certifications={resume.certifications} />}
   </main>
 
-  <footer id="contact" class="contact">
+  <footer id="contact" class="contact" data-tone="dark">
     <div class="wrap">
       <h2>Contact</h2>
       {

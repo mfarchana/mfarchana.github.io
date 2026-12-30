@@ -1,24 +1,49 @@
-/* Layout idea: an olive opening where scattered terracotta dots settle into a cream grid,
-   then a quiet warm page. Terracotta marks "manual", cream marks "automated". */
+/* Layout idea: thousands of blocks live behind the page and rebuild themselves for every chapter,
+   while the page itself changes between night (navy) and day (shell). Text sits on plain colour. */
 :root {
-  /* The palette. The 3D scene repeats terracotta and cream in hero-shaders.js. */
-  --terracotta: #cb997e;
-  --blush: #ddbea9;
-  --cream: #ffe8d6;
-  --sage-light: #b7b7a4;
-  --sage: #a5a58d;
-  --olive: #6b705c;
+  /* The palette. The 3D scene repeats it in scripts/world/shapes.js. */
+  --navy: #22223b;
+  --slate: #4a4e69;
+  --mauve: #9a8c98;
+  --rose: #c9ada7;
+  --shell: #f2e9e4;
 
-  /* Shades of it: a paler page, and darker tones for text that has to be easy to read. */
-  --paper: #fffaf5;
-  --ink: #2b2e24;
-  --muted: #595e4b;
-  --clay: #87523a;
-
-  --focus: var(--clay);
   --font: 'Archivo Variable', 'Segoe UI', Roboto, Arial, sans-serif;
   --gutter: clamp(20px, 5vw, 48px);
+}
+
+/* What the colours are for. Sections pick a side with data-tone. */
+:root,
+[data-tone='light'] {
+  --bg: var(--shell);
+  --fg: var(--navy);
+  --muted: var(--slate);
+  --accent: var(--slate);
+  --line: var(--rose);
+  --panel: var(--slate);
+  --raised: #fbf8f6;
+  --hover: var(--rose);
+  --hover-text: var(--navy);
   color-scheme: light;
+}
+
+[data-tone='dark'],
+.scan {
+  --bg: var(--navy);
+  --fg: var(--shell);
+  --muted: var(--rose);
+  --accent: var(--rose);
+  --line: var(--slate);
+  --panel: var(--slate);
+  --raised: #2e2f4b;
+  --hover: var(--rose);
+  --hover-text: var(--navy);
+  color-scheme: dark;
+}
+
+[data-tone] {
+  background: var(--bg);
+  color: var(--fg);
 }
 
 *,
@@ -29,13 +54,13 @@
 
 html {
   scroll-padding-top: 76px;
+  background: var(--bg);
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  background: var(--paper);
-  color: var(--ink);
+  color: var(--fg);
   font: 400 1.0625rem/1.6 var(--font);
 }
 
@@ -66,18 +91,19 @@ h4 {
 }
 
 h1 {
-  font-size: clamp(2.5rem, 1.4rem + 4.8vw, 5rem);
+  font-size: clamp(2.5rem, 12.4vw, 4.5rem);
   font-stretch: 118%;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 0.92;
 }
 
 h2 {
-  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
-  font-stretch: 112%;
+  font-size: clamp(2.25rem, 1.5rem + 3.4vw, 4.5rem);
+  font-stretch: 116%;
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.025em;
+  line-height: 1;
 }
 
 h3 {
@@ -98,7 +124,7 @@ svg {
 }
 
 a {
-  color: var(--clay);
+  color: var(--accent);
   text-underline-offset: 0.2em;
 }
 
@@ -107,7 +133,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 3px solid var(--focus);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -122,12 +148,8 @@ a:hover {
   padding-block: clamp(56px, 8vw, 104px);
 }
 
-.section-tint {
-  background: var(--cream);
-}
-
-/* Neighbours on the same background share one gap instead of doubling it. */
-.section:not(.section-tint) + .section:not(.section-tint) {
+/* Neighbours of the same colour share one gap instead of doubling it. */
+.section[data-tone='light'] + .section[data-tone='light'] {
   padding-top: 0;
 }
 
@@ -146,8 +168,8 @@ a:hover {
   left: 12px;
   top: -80px;
   padding: 10px 16px;
-  background: var(--terracotta);
-  color: var(--ink);
+  background: var(--rose);
+  color: var(--navy);
 }
 
 .skip-link:focus {
@@ -158,27 +180,24 @@ a:hover {
 .button {
   display: inline-block;
   padding: 12px 22px;
-  border: 2px solid var(--cream);
+  border: 2px solid var(--fg);
   border-radius: 6px;
-  background: var(--cream);
-  color: var(--ink);
+  background: var(--fg);
+  color: var(--bg);
   font-weight: 650;
   line-height: 1.2;
   text-decoration: none;
 }
 
-.button:hover {
-  border-color: var(--blush);
-  background: var(--blush);
-}
-
 .button-outline {
   background: transparent;
-  color: #ffffff;
+  color: var(--fg);
 }
 
-.button-outline:hover {
-  color: var(--ink);
+.button:hover {
+  border-color: var(--hover);
+  background: var(--hover);
+  color: var(--hover-text);
 }
 
 .button-small {
@@ -187,20 +206,12 @@ a:hover {
 }
 
 /* ---------- header ---------- */
-.site-header,
-.hero,
-.spotlight,
-.scan,
-.contact {
-  --focus: var(--cream);
-}
-
 .site-header {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--olive);
-  color: #ffffff;
+  background: var(--bg);
+  color: var(--fg);
 }
 
 .site-header-row {
@@ -232,11 +243,53 @@ a:hover {
   font-size: 0.9375rem;
 }
 
+.site-header a[aria-current] {
+  text-decoration: underline;
+  text-decoration-color: var(--rose);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.45em;
+}
+
+/* Added by the 3D scene: stops and restarts everything that moves by itself. */
+.pause {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 2px solid currentcolor;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.pause:hover {
+  border-color: var(--hover);
+  background: var(--hover);
+  color: var(--hover-text);
+}
+
+.pause::before {
+  width: 10px;
+  height: 12px;
+  border-inline: 3px solid currentcolor;
+  content: '';
+}
+
+.pause[aria-pressed='true']::before {
+  width: 0;
+  height: 0;
+  border-block: 6px solid transparent;
+  border-inline: 10px solid currentcolor;
+  border-right-width: 0;
+}
+
 .scroll-progress {
   position: absolute;
   inset: auto 0 0;
   height: 3px;
-  background: var(--terracotta);
+  background: var(--rose);
   transform: scaleX(0);
   transform-origin: left;
 }
@@ -244,16 +297,15 @@ a:hover {
 /* ---------- hero ---------- */
 .hero {
   overflow: clip;
-  background: var(--olive);
-  color: #ffffff;
-}
-
-.hero h1 {
-  color: var(--cream);
 }
 
 .hero-copy {
   padding-block: clamp(48px, 9vw, 112px) clamp(28px, 4vw, 48px);
+}
+
+.name-word {
+  display: block;
+  width: fit-content;
 }
 
 .headline {
@@ -276,7 +328,7 @@ a:hover {
 
 .dot-field path {
   fill: none;
-  stroke: color-mix(in oklab, var(--cream) var(--order), var(--terracotta));
+  stroke: color-mix(in oklab, var(--shell) var(--order), var(--mauve));
   stroke-width: 5;
   stroke-linecap: round;
 }
@@ -285,65 +337,9 @@ a:hover {
   display: none;
 }
 
-.hero-canvas {
-  display: none;
-}
-
-/* 3D version: the stage stays on screen while scrolling through .hero puts the dots in order.
-   Low windows, such as a phone on its side, keep the still image. */
-@media (min-height: 560px) {
-  .hero-3d .hero {
-    --header: 60px;
-    height: calc(200svh - var(--header));
-  }
-
-  .hero-3d .hero-stage {
-    position: sticky;
-    top: var(--header);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    height: calc(100svh - var(--header));
-    overflow: clip;
-  }
-
-  .hero-3d .hero-copy {
-    position: relative;
-  }
-
-  .hero-3d .hero-canvas {
-    position: absolute;
-    inset: 0;
-    display: block;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    transition: opacity 0.9s;
-  }
-
-  .hero-3d .hero-canvas.is-ready {
-    opacity: 1;
-  }
-
-  .hero-3d .dot-field {
-    transition: opacity 0.9s;
-  }
-
-  .hero-3d .hero-canvas.is-ready ~ .dot-field {
-    opacity: 0;
-  }
-}
-
-@media (min-height: 560px) and (max-width: 860px) {
-  .hero-3d .hero {
-    --header: 0px;
-    height: 160svh;
-  }
-}
-
 /* ---------- key numbers ---------- */
 .highlights {
-  border-bottom: 1px solid var(--sage-light);
+  border-top: 1px solid var(--line);
 }
 
 .highlights dl {
@@ -361,7 +357,6 @@ a:hover {
 }
 
 .highlights dd {
-  color: var(--clay);
   font-size: 2.25rem;
   font-stretch: 112%;
   font-weight: 700;
@@ -413,7 +408,7 @@ a:hover {
 .chapter-main::after {
   position: absolute;
   left: -42px;
-  background: var(--olive);
+  background: var(--mauve);
   content: '';
 }
 
@@ -442,7 +437,7 @@ a:hover {
 
 .chapter-image {
   width: 100%;
-  border: 1px solid var(--sage-light);
+  border: 1px solid var(--line);
   border-radius: 6px;
 }
 
@@ -461,7 +456,7 @@ a:hover {
 }
 
 .bullets li::marker {
-  color: var(--olive);
+  color: var(--mauve);
 }
 
 .tags {
@@ -472,9 +467,9 @@ a:hover {
 
 .tags li {
   padding: 3px 10px;
-  border: 1px solid var(--sage-light);
+  border: 1px solid var(--line);
   border-radius: 4px;
-  background: #ffffff;
+  background: var(--raised);
   font-size: 0.9375rem;
 }
 
@@ -493,12 +488,13 @@ a:hover {
 }
 
 .tags button:hover {
-  background: var(--blush);
+  background: var(--hover);
+  color: var(--hover-text);
 }
 
 .tags button[aria-pressed='true'] {
-  background: var(--olive);
-  color: #ffffff;
+  background: var(--fg);
+  color: var(--bg);
 }
 
 .chapter .tags {
@@ -511,7 +507,7 @@ a:hover {
 
 .roles {
   margin-top: 20px;
-  border-bottom: 1px solid var(--sage-light);
+  border-bottom: 1px solid var(--line);
 }
 
 .role {
@@ -520,7 +516,7 @@ a:hover {
   align-items: baseline;
   gap: 4px 72px;
   padding-block: 20px;
-  border-top: 1px solid var(--sage-light);
+  border-top: 1px solid var(--line);
 }
 
 .role p {
@@ -528,189 +524,10 @@ a:hover {
   margin-top: 2px;
 }
 
-.track-line {
-  display: none;
-}
-
-/* Pinned timeline. The script adds .is-pinned on wide screens where all of it fits.
-   Hidden overflow is clipped, not scrollable, so the sideways track cannot trap anyone. */
-.is-pinned {
-  --rail: 40px;
-  padding-block: 0;
-}
-
-.is-pinned .stage {
-  position: sticky;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 28px;
-  max-width: none;
-  min-height: 100vh;
-  padding: 84px 0 28px;
-  overflow: clip;
-  font-size: 1rem;
-  line-height: 1.5;
-}
-
-.is-pinned h2 {
-  padding-inline: var(--edge);
-}
-
-.is-pinned .track {
-  position: relative;
-  display: flex;
-  gap: 96px;
-  width: 100%;
-  padding: var(--rail) var(--edge) 0;
-}
-
-.is-pinned .track::after {
-  flex: 0 0 1px;
-  margin-left: calc(var(--edge) - 96px);
-  content: '';
-}
-
-.is-pinned .chapters {
-  display: contents;
-}
-
-.is-pinned .station {
-  position: relative;
-  flex: none;
-}
-
-/* Rail: the line drawn along the track while scrolling. */
-.is-pinned .track-line {
-  position: absolute;
-  top: 6px;
-  left: 0;
-  display: block;
-  width: var(--track-width, 100%);
-  height: 2px;
-  background: var(--olive);
-  transform-origin: left;
-}
-
-.is-pinned .station::before {
-  position: absolute;
-  top: calc(-1 * var(--rail));
-  left: 0;
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--sage);
-  background: var(--paper);
-  content: '';
-  transition:
-    background-color 0.3s,
-    border-color 0.3s;
-}
-
-.is-pinned .station.is-reached::before {
-  border-color: var(--olive);
-  background: var(--olive);
-}
-
-.is-pinned .station > * {
-  transform: translateX(40px);
-  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.is-pinned .station.is-reached > * {
-  transform: none;
-}
-
-/* Roles still to come are grey, but dark enough to read. */
-.is-pinned .station :is(h3, h4, p, li) {
-  transition: color 0.5s;
-}
-
-.is-pinned .station:not(.is-reached) :is(h3, h4, p, li) {
-  color: var(--muted);
-}
-
-.is-pinned .chapter {
-  grid-template-columns: 210px 620px;
-  gap: 0 40px;
-  padding-bottom: 0;
-}
-
-.is-pinned .chapter-main::before,
-.is-pinned .chapter-main::after {
-  content: none;
-}
-
-.is-pinned .bullets {
-  gap: 7px;
-  margin-top: 14px;
-}
-
-.is-pinned .chapter .tags {
-  margin-top: 16px;
-}
-
-.is-pinned .subheading {
-  padding-top: 0;
-}
-
-.is-pinned .roles {
-  display: grid;
-  grid-auto-columns: 330px;
-  grid-auto-flow: column;
-  grid-template-rows: auto auto;
-  gap: 24px 48px;
-  border-bottom: 0;
-}
-
-.is-pinned .role {
-  display: block;
-  padding-block: 14px 0;
-}
-
-/* Laptops: tighter, so that every role still fits below the header. */
-@media (max-height: 760px) {
-  .is-pinned {
-    --rail: 32px;
-  }
-
-  .is-pinned .stage {
-    gap: 12px;
-    padding: 72px 0 12px;
-    font-size: 0.9375rem;
-    line-height: 1.45;
-  }
-
-  .is-pinned h2 {
-    font-size: 1.75rem;
-  }
-
-  .is-pinned .bullets {
-    gap: 4px;
-    margin-top: 10px;
-  }
-
-  .is-pinned .chapter .tags {
-    margin-top: 12px;
-  }
-
-  .is-pinned .roles {
-    grid-auto-columns: 370px;
-    gap: 14px 48px;
-    margin-top: 12px;
-  }
-
-  .is-pinned .role {
-    padding-top: 10px;
-  }
-}
-
 /* ---------- spotlight ---------- */
 .spotlight {
   padding-block: clamp(56px, 8vw, 104px);
   overflow: clip;
-  background: var(--olive);
-  color: #ffffff;
 }
 
 .spotlight-grid {
@@ -719,7 +536,7 @@ a:hover {
 }
 
 .spotlight h2 {
-  color: var(--cream);
+  font-size: clamp(1.875rem, 1.4rem + 1.7vw, 3rem);
 }
 
 .spotlight h2 + p {
@@ -728,11 +545,11 @@ a:hover {
 }
 
 .spotlight-points {
-  border-bottom: 1px solid var(--sage);
+  border-bottom: 1px solid var(--mauve);
 }
 
 .spotlight details {
-  border-top: 1px solid var(--sage);
+  border-top: 1px solid var(--mauve);
 }
 
 .spotlight summary {
@@ -753,8 +570,8 @@ a:hover {
   flex: none;
   width: 12px;
   height: 12px;
-  border: 2px solid var(--cream);
-  background: var(--cream);
+  border: 2px solid var(--shell);
+  background: var(--shell);
   content: '';
 }
 
@@ -790,12 +607,12 @@ a:hover {
 }
 
 .spotlight-screen::before {
-  background: var(--terracotta);
+  background: var(--mauve);
   transform: translate3d(20px, 20px, calc(-2px - var(--tilt, 0) * 150px));
 }
 
 .spotlight-screen::after {
-  background: var(--blush);
+  background: var(--rose);
   transform: translate3d(10px, 10px, calc(-1px - var(--tilt, 0) * 75px));
 }
 
@@ -816,11 +633,9 @@ a:hover {
     grid-area: points;
   }
 
-  /* The text keeps the page's left edge; the screenshot may use the empty space on the right. */
   .spotlight-view {
     grid-area: view;
     align-self: center;
-    margin-right: calc(-1 * clamp(0px, 50vw - 600px, 140px));
   }
 }
 
@@ -851,7 +666,7 @@ a:hover {
   }
 
   .is-scene .is-reached summary::before {
-    background: var(--cream);
+    background: var(--shell);
   }
 
   .is-scene details::details-content {
@@ -886,8 +701,8 @@ a:hover {
   top: 92px;
   padding: 20px 22px;
   border-radius: 6px;
-  background: var(--olive);
-  color: #ffffff;
+  background: var(--panel);
+  color: var(--shell);
 }
 
 .evidence .organization {
@@ -917,7 +732,7 @@ a:hover {
 .evidence-hint {
   margin-top: 16px;
   padding-top: 12px;
-  border-top: 1px solid var(--sage);
+  border-top: 1px solid var(--mauve);
   font-size: 0.875rem;
 }
 
@@ -926,7 +741,7 @@ a:hover {
   grid-template-columns: 190px minmax(0, 1fr);
   gap: 10px 32px;
   padding-block: 16px;
-  border-top: 1px solid var(--sage-light);
+  border-top: 1px solid var(--line);
 }
 
 .skills dt {
@@ -969,16 +784,16 @@ a:hover {
 .project img {
   width: 100%;
   aspect-ratio: 16 / 10;
-  border: 1px solid var(--sage-light);
+  border: 1px solid var(--line);
   border-radius: 6px;
-  background: var(--cream);
+  background: var(--shell);
   object-fit: cover;
 }
 
 /* ---------- certifications ---------- */
 .certifications {
   margin-top: 32px;
-  border-bottom: 1px solid var(--sage-light);
+  border-bottom: 1px solid var(--line);
 }
 
 .certifications li {
@@ -987,7 +802,7 @@ a:hover {
   align-items: baseline;
   gap: 4px 24px;
   padding-block: 14px;
-  border-top: 1px solid var(--sage-light);
+  border-top: 1px solid var(--line);
 }
 
 .certification-name .organization {
@@ -1004,12 +819,12 @@ a:hover {
   border: 0;
   overflow: visible;
   background: none;
-  color: #ffffff;
+  color: var(--fg);
   perspective: 1800px;
 }
 
 .scan::backdrop {
-  background: rgb(43 46 36 / 0.92);
+  background: rgb(34 34 59 / 0.94);
 }
 
 .scan-card {
@@ -1039,12 +854,12 @@ a:hover {
   align-content: center;
   gap: 8px;
   padding: 24px;
-  background: var(--olive);
+  background: var(--slate);
   text-align: center;
 }
 
 .scan-name {
-  color: var(--cream);
+  color: var(--shell);
   font-size: 1.5rem;
   font-weight: 650;
   line-height: 1.2;
@@ -1072,17 +887,14 @@ a:hover {
 /* ---------- contact ---------- */
 .contact {
   padding-block: clamp(56px, 8vw, 96px);
-  background: var(--olive);
-  color: #ffffff;
 }
 
 .contact h2 {
   margin-bottom: 20px;
-  color: var(--cream);
 }
 
-.contact a {
-  color: #ffffff;
+.contact a:not(:hover) {
+  color: var(--fg);
 }
 
 .contact-email {
@@ -1099,6 +911,216 @@ a:hover {
   flex-wrap: wrap;
   gap: 8px 28px;
   margin-top: 28px;
+}
+
+/* ---------- the 3D scene ----------
+   html.world is set before the first paint (index.astro) and removed if the scene cannot run.
+   Then the sections have no background of their own: the whole page changes colour at once. */
+.world-canvas {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100lvh;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.world-canvas.is-ready {
+  opacity: 1;
+}
+
+@property --bg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f2e9e4;
+}
+
+@property --fg {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #22223b;
+}
+
+.world {
+  transition:
+    --bg 0.7s linear,
+    --fg 0.7s linear;
+}
+
+.world [data-tone] {
+  --bg: inherit;
+  --fg: inherit;
+  --muted: inherit;
+  --accent: inherit;
+  --line: inherit;
+  --raised: inherit;
+  background: none;
+}
+
+.world .site-header {
+  background: color-mix(in srgb, var(--bg) 96%, transparent);
+}
+
+.world .dot-field {
+  display: none;
+}
+
+/* Text that blocks may pass behind gets a soft patch of the page colour under it. */
+.world .veil,
+.world .headline,
+.world .station,
+.world #experience h2,
+.world .about-text,
+.world .spotlight-copy,
+.world .spotlight-points,
+.world .contact .wrap > * {
+  position: relative;
+}
+
+.world .veil::before,
+.world .headline::before,
+.world .station::before,
+.world #experience h2::before,
+.world .about-text::before,
+.world .spotlight-copy::before,
+.world .spotlight-points::before,
+.world .contact .wrap > *::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: color-mix(in srgb, var(--bg) 84%, transparent);
+  box-shadow: 0 0 36px 36px color-mix(in srgb, var(--bg) 84%, transparent);
+  content: '';
+}
+
+.world .button-outline:not(:hover) {
+  background: var(--bg);
+}
+
+.world .hero {
+  height: 260svh;
+}
+
+.world .hero-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100svh - 60px);
+  padding-block: 24px;
+}
+
+.world .highlights {
+  border: 0;
+}
+
+.world .highlights dl {
+  display: block;
+  padding-block: 0;
+}
+
+/* One number per screen. The scene builds it from blocks; the text stays for everyone who needs it. */
+.world .highlights dl > div {
+  display: block;
+  height: 150svh;
+}
+
+.world .highlights dt {
+  position: sticky;
+  top: 76svh;
+  max-width: 28ch;
+  margin-inline: auto;
+  color: var(--fg);
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.world .highlights dd {
+  position: absolute;
+}
+
+.world-ready .highlights dd {
+  opacity: 0;
+}
+
+.world .about {
+  min-height: 100svh;
+}
+
+.world .contact {
+  display: grid;
+  align-items: center;
+  min-height: 100svh;
+}
+
+.world .spotlight-view {
+  padding: 0;
+}
+
+.world .spotlight-screen {
+  transform: none;
+}
+
+.world .spotlight-screen::before,
+.world .spotlight-screen::after {
+  content: none;
+}
+
+@media (min-width: 1000px) {
+  .world .wrap {
+    max-width: 1360px;
+  }
+
+  .world h1 {
+    font-size: min(7.9vw, 17svh, 8.5rem);
+  }
+
+  .world .about {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+  }
+
+  /* The road runs on the right, the text goes past on the left. */
+  .world #experience .wrap > * {
+    width: min(100%, 540px);
+  }
+
+  .world .chapter,
+  .world .role {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .world .contact .wrap > * {
+    width: fit-content;
+    max-width: 480px;
+  }
+}
+
+.world .chapter {
+  padding-bottom: 0;
+  margin-bottom: 62svh;
+}
+
+.world .chapter-main::before,
+.world .chapter-main::after {
+  content: none;
+}
+
+.world .chapter-image {
+  max-width: 180px;
+}
+
+@media (max-width: 999px) {
+  .world .contact {
+    align-items: end;
+  }
+
+  /* The machine stands below the text here. */
+  .world .hero-copy {
+    justify-content: flex-start;
+  }
 }
 
 /* ---------- 404 ---------- */
@@ -1209,6 +1231,26 @@ a:hover {
 
 /* Printing must not depend on having scrolled past everything first. */
 @media print {
+  .world-canvas,
+  .pause {
+    display: none !important;
+  }
+
+  .world .highlights dd {
+    position: static;
+    opacity: 1;
+  }
+
+  .world .hero,
+  .world .highlights dl > div {
+    height: auto;
+  }
+
+  .portrait,
+  .spotlight-screen img {
+    opacity: 1 !important;
+  }
+
   .skills > div,
   .background > div,
   .project,

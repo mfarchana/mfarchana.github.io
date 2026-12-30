@@ -1,16 +1,16 @@
 /* Layout idea: fixed section rail on the left, one editing column on the right,
    and a "paper" preview for the ATS CV that prints on its own. */
 :root {
-  --bg: #fffaf5;
+  --bg: #f7f2ef;
   --surface: #ffffff;
-  --ink: #2b2e24;
-  --muted: #595e4b;
-  --line: #d5d5c8;
-  --accent: #6b705c;
+  --ink: #22223b;
+  --muted: #4a4e69;
+  --line: #dccdc8;
+  --accent: #4a4e69;
   --accent-ink: #ffffff;
-  --accent-soft: #f1f1ea;
-  --warn: #87523a;
-  --warn-soft: #ffe8d6;
+  --accent-soft: #f2e9e4;
+  --warn: #7a4a42;
+  --warn-soft: #f0ddd8;
   --danger: #b3261e;
   --radius: 8px;
   --font: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -19,16 +19,16 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1d1f18;
-    --surface: #282b21;
-    --ink: #f6ece2;
-    --muted: #b7b7a4;
-    --line: #434738;
-    --accent: #ddbea9;
-    --accent-ink: #2b2e24;
-    --accent-soft: #3b3a2d;
-    --warn: #e0ae92;
-    --warn-soft: #43301f;
+    --bg: #1a1a2e;
+    --surface: #22223b;
+    --ink: #f2e9e4;
+    --muted: #c9ada7;
+    --line: #4a4e69;
+    --accent: #c9ada7;
+    --accent-ink: #22223b;
+    --accent-soft: #33344f;
+    --warn: #e3b8ae;
+    --warn-soft: #46343f;
     --danger: #ff8a80;
     color-scheme: dark;
   }
