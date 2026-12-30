@@ -3,17 +3,23 @@ import { Image } from 'astro:assets';
 import { logoOf } from '../lib/logos.js';
 
 const { jobs } = Astro.props;
-const organizations = [...new Map(jobs.map((job) => [job.company, job])).values()].filter((job) => job.company);
+const organizations = [...new Map(jobs.map((job) => [job.company, job])).values()];
 ---
 
 <section class="organizations" aria-labelledby="organizations-title">
   <div class="wrap">
     <h2 id="organizations-title">Where I've <em>worked and learned</em></h2>
-    <ul>
-      {organizations.map((job) => {
-        const logo = logoOf(job, job.company);
-        return <li>{logo ? <Image {...logo} /> : job.company}</li>;
-      })}
-    </ul>
+    <div class="marquee">
+      {[false, true].map((isCopy) => (
+        <ul aria-hidden={isCopy ? 'true' : undefined}>
+          {organizations.map((job) => {
+            const logo = logoOf(job, { alt: isCopy ? '' : job.company, area: 8400, maxHeight: 76 });
+            return <li>{logo ? <Image {...logo} loading="eager" /> : job.company}</li>;
+          })}
+        </ul>
+      ))}
+    </div>
+    {/* Switched on by marquee.js. */}
+    <button type="button" class="pause" aria-pressed="false" aria-label="Pause the moving logos" hidden></button>
   </div>
 </section>

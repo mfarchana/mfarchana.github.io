@@ -7,7 +7,6 @@ import 'lenis/dist/lenis.css';
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const REVEAL_GROUPS = [
-  '.organizations li',
   '.about-visual > *',
   '.job',
   '.project',

@@ -5,6 +5,17 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 
 const list = (value) => (Array.isArray(value) ? value : []);
 
+const toProject = (job) => ({
+  title: job.company,
+  organization: joinParts(job.role, job.type),
+  date: job.start,
+  end: job.end,
+  description: [job.summary, ...list(job.bullets)].filter(Boolean).join(' '),
+  image: job.image,
+});
+
+const newestFirst = (a, b) => (b.date ?? '').localeCompare(a.date ?? '');
+
 export const resume = {
   profile: { ...data.profile, socials: list(data.profile?.socials) },
   summary: data.summary ?? '',
@@ -12,10 +23,11 @@ export const resume = {
   about: list(data.about),
   spotlight: { ...data.spotlight, points: list(data.spotlight?.points) },
   skills: list(data.skills).filter((group) => list(group.items).length > 0),
-  experience: list(data.experience),
+  // Some freelance work is shown as a project here. The CV reads the data file itself and keeps it as a role.
+  experience: list(data.experience).filter((job) => !job.asProject),
   education: list(data.education),
   certifications: list(data.certifications),
-  achievements: list(data.achievements),
+  achievements: [...list(data.achievements), ...list(data.experience).filter((job) => job.asProject).map(toProject)].sort(newestFirst),
   languages: list(data.languages),
 };
 
@@ -34,4 +46,6 @@ export function formatRange(start, end, current = false) {
   return `${from} – ${to}`;
 }
 
-export const joinParts = (...parts) => parts.filter(Boolean).join(', ');
+export function joinParts(...parts) {
+  return parts.filter(Boolean).join(', ');
+}

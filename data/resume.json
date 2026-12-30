@@ -12,7 +12,7 @@
     "linkedin": "https://www.linkedin.com/in/mfarchana/",
     "github": "https://github.com/mfarchana",
     "photo": "static/aan2-7b380e60e34a0119bfaa98f5f99f1145.png",
-    "heroPhoto": "static/hero-person.png",
+    "heroPhoto": "static/hero-person.webp",
     "heroBackground": "static/hero-room.jpg",
     "aboutPhoto": "static/aanDU-44820aeaff36bf888dd1ed9874d8ff4c.jpg",
     "aboutPhotoAlt": "Teaching mobile programming to new students at Doscom University",
@@ -157,6 +157,8 @@
       "current": true,
       "cv": true,
       "featured": true,
+      "inLogoRow": true,
+      "asProject": false,
       "summary": "",
       "bullets": [
         "Undergoing OJK's Multi Level Entry (MLE) Officer Development Program as an IT Programmer."
@@ -176,6 +178,8 @@
       "current": false,
       "cv": true,
       "featured": true,
+      "inLogoRow": true,
+      "asProject": false,
       "summary": "",
       "bullets": [
         "Modernized iLog, an enterprise platform for Tax and Legal operations handling compliance-critical workflows and high-volume transactional data, by upgrading its backend to .NET 8.",
@@ -208,6 +212,8 @@
       "current": false,
       "cv": true,
       "featured": true,
+      "inLogoRow": true,
+      "asProject": false,
       "summary": "",
       "bullets": [
         "Migrated Excel and VBA macro working papers into the Withholding Tax Application, a centralized web application with embedded tax rules and validation.",
@@ -236,6 +242,8 @@
       "current": false,
       "cv": true,
       "featured": true,
+      "inLogoRow": false,
+      "asProject": false,
       "summary": "",
       "bullets": [
         "Built Smart Information Display (SID 4.0), a Laboratory Information Management System (LIMS) for the Quality Assurance Production Unit Cilacap (PUC), using React.js, Material UI, Express.js, Prisma ORM, and MySQL over RESTful APIs.",
@@ -267,12 +275,14 @@
       "current": false,
       "cv": true,
       "featured": false,
+      "inLogoRow": true,
+      "asProject": false,
       "summary": "",
       "bullets": [
         "Completed intensive hands-on training in big data analysis, Python programming, statistical analysis, and machine learning techniques."
       ],
       "tech": [],
-      "logo": "",
+      "logo": "static/logo-digitalent.png",
       "image": ""
     },
     {
@@ -285,6 +295,8 @@
       "current": false,
       "cv": true,
       "featured": false,
+      "inLogoRow": false,
+      "asProject": true,
       "summary": "",
       "bullets": [
         "Built telemedicine mobile apps that let patients and doctors communicate.",
@@ -304,12 +316,14 @@
       "current": false,
       "cv": true,
       "featured": false,
+      "inLogoRow": true,
+      "asProject": false,
       "summary": "",
       "bullets": [
         "Developed an authorized mobile application that simplifies data management for retired customers by verifying which retirees are active."
       ],
       "tech": [],
-      "logo": "",
+      "logo": "static/logo-taspen.png",
       "image": "static/taspen-c4162a2427b0b1d7be598dc88a8a85bf.jpg"
     },
     {
@@ -322,6 +336,8 @@
       "current": false,
       "cv": true,
       "featured": false,
+      "inLogoRow": true,
+      "asProject": false,
       "summary": "",
       "bullets": [
         "Built a mobile application that internal employees use to submit complaints about work facilities in each division."
@@ -340,13 +356,15 @@
       "current": false,
       "cv": true,
       "featured": false,
+      "inLogoRow": true,
+      "asProject": false,
       "summary": "",
       "bullets": [
         "Assisted lecturers in delivering training sessions.",
         "Guided students through hands-on practice of programming languages."
       ],
       "tech": [],
-      "logo": "",
+      "logo": "static/logo-udinus.png",
       "image": "static/labdas-a09cf73041c7a055906c04684c8ff48a.jpeg"
     },
     {
@@ -359,6 +377,8 @@
       "current": false,
       "cv": true,
       "featured": false,
+      "inLogoRow": false,
+      "asProject": true,
       "summary": "",
       "bullets": [
         "Built a business application that connects clients with interior designers.",
@@ -378,6 +398,8 @@
       "current": false,
       "cv": false,
       "featured": false,
+      "inLogoRow": false,
+      "asProject": false,
       "summary": "",
       "bullets": [
         "Trained new students in mobile programming, especially Android."
@@ -396,6 +418,8 @@
       "current": false,
       "cv": true,
       "featured": false,
+      "inLogoRow": false,
+      "asProject": false,
       "summary": "",
       "bullets": [
         "Managed two sites at PT. Bank Tabungan Negara, in Magelang and Yogyakarta.",

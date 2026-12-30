@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { findImage } from '../lib/images.js';
-import { formatDate } from '../lib/resume.js';
+import { formatRange } from '../lib/resume.js';
 import Icon from './Icon.astro';
 
 const { projects, spotlight } = Astro.props;
@@ -23,7 +23,7 @@ const screenshot = findImage(spotlight.image);
         const image = findImage(project.image);
         return (
           <li class="project">
-            {project.date && <p class="date-pill">{formatDate(project.date)}</p>}
+            {project.date && <p class="date-pill">{formatRange(project.date, project.end)}</p>}
             <h3>{project.title}</h3>
             {project.organization && <p class="muted">{project.organization}</p>}
             {project.description && <p>{project.description}</p>}
