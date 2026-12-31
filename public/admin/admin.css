@@ -215,7 +215,8 @@ a {
   grid-column: 1 / -1;
 }
 
-.field label {
+.field label,
+.field-name {
   font-size: 13px;
   font-weight: 600;
 }
@@ -253,6 +254,52 @@ textarea {
 textarea {
   resize: vertical;
   line-height: 1.45;
+}
+
+/* Pictures are shown whole, on a checked ground so that white and transparent ones stand out. */
+.pictures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pictures:empty {
+  display: none;
+}
+
+.picture {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 172px;
+}
+
+.picture a {
+  display: grid;
+  place-items: center;
+  height: 129px;
+  padding: 4px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: repeating-conic-gradient(#e2dcd9 0 25%, #f7f4f2 0 50%) 0 0 / 16px 16px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.picture a:hover {
+  border-color: var(--accent);
+}
+
+.picture img {
+  max-width: 100%;
+  max-height: 119px;
+}
+
+.picture .hint {
+  padding: 6px;
+  border-radius: 4px;
+  background: var(--surface);
 }
 
 input:disabled {

@@ -9,6 +9,7 @@ import Hero from '../components/Hero.astro';
 import Organizations from '../components/Organizations.astro';
 import Projects from '../components/Projects.astro';
 import Skills from '../components/Skills.astro';
+import Viewer from '../components/Viewer.astro';
 import { cvPath } from '../lib/cv-file.js';
 import { findImage } from '../lib/images.js';
 import { resume } from '../lib/resume.js';
@@ -69,19 +70,20 @@ const schema = {
   </main>
 
   <Footer profile={profile} links={links} profileLinks={profileLinks} />
+  <Viewer />
 </Base>
 
 <script>
   import '../scripts/motion.js';
   import { closeMenuOnUse } from '../scripts/menu.js';
-  import { openCertificatesInPlace } from '../scripts/certificates.js';
   import { connectRail } from '../scripts/rail.js';
   import { connectSkills } from '../scripts/skills.js';
+  import { openPicturesInPlace } from '../scripts/viewer.js';
   import { countYears } from '../scripts/years.js';
 
   countYears();
   closeMenuOnUse();
   connectRail();
   connectSkills();
-  openCertificatesInPlace();
+  openPicturesInPlace();
 </script>

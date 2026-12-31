@@ -1,28 +1,20 @@
 ---
-import { Image, getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
 import { findImage } from '../lib/images.js';
 import { formatDate } from '../lib/resume.js';
+import { viewerLink } from '../lib/viewer.js';
 import Icon from './Icon.astro';
 
 const { certifications } = Astro.props;
 const rows = await Promise.all(
   certifications.map(async (certification) => {
     const image = findImage(certification.image);
+    const detail = [certification.issuer, formatDate(certification.date)].filter(Boolean).join(' · ');
     // The scan is only downloaded when someone opens it.
-    const scan = image && (await getImage({ src: image, width: Math.min(image.width, 1600), format: 'webp' }));
-    return {
-      ...certification,
-      image,
-      link: certification.url || scan?.src,
-      // Read by certificates.js to show the scan on top of the page.
-      scan: !certification.url && scan && {
-        'data-scan': '',
-        'data-name': certification.name,
-        'data-detail': [certification.issuer, formatDate(certification.date)].filter(Boolean).join(' · '),
-        'data-width': scan.attributes.width,
-        'data-height': scan.attributes.height,
-      },
-    };
+    const link = certification.url
+      ? { href: certification.url, target: '_blank', rel: 'noopener' }
+      : image && (await viewerLink(image, { group: 'certificates', name: certification.name, detail }));
+    return { ...certification, image, detail, link };
   }),
 );
 ---
@@ -39,31 +31,14 @@ const rows = await Promise.all(
             </span>
             <span>
               <span class="certification-name">{row.name}</span>
-              {(row.issuer || row.date) && (
-                <span class="muted">{[row.issuer, formatDate(row.date)].filter(Boolean).join(' · ')}</span>
-              )}
+              {row.detail && <span class="muted">{row.detail}</span>}
             </span>
             {row.link && (
-              <a class="chip" href={row.link} aria-label={`View certificate: ${row.name}`} {...row.scan}><Icon name="arrow" /></a>
+              <a class="chip" {...row.link} aria-label={`View certificate: ${row.name}`}><Icon name="arrow" /></a>
             )}
           </li>
         ))
       }
     </ul>
   </div>
-
-  <dialog class="scan" aria-label="Certificate">
-    <div class="scan-card">
-      <div class="scan-front" aria-hidden="true">
-        <p class="scan-name" data-part="name"></p>
-        <p data-part="detail"></p>
-      </div>
-    </div>
-    <div class="scan-bar">
-      <p data-part="caption" aria-live="polite"></p>
-      <button type="button" class="button button-small button-outline" data-part="previous">Previous</button>
-      <button type="button" class="button button-small button-outline" data-part="next">Next</button>
-      <button type="button" class="button button-small" data-part="close" autofocus>Close</button>
-    </div>
-  </dialog>
 </section>

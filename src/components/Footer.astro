@@ -12,7 +12,7 @@ const [firstName, ...otherNames] = profile.name.split(' ');
       {profile.location && <p class="muted">{profile.location}</p>}
     </div>
     {profile.email && (
-      <a class="email-pill" href={`mailto:${profile.email}`}><Icon name="mail" />{profile.email}</a>
+      <a class="email-pill" href={`mailto:${profile.email}`} target="_blank" rel="noopener"><Icon name="mail" />{profile.email}</a>
     )}
   </div>
   <p class="big-name" aria-hidden="true">{firstName} <em>{otherNames.join(' ')}</em></p>
@@ -21,7 +21,7 @@ const [firstName, ...otherNames] = profile.name.split(' ');
       {links.filter((link) => link.id !== 'contact').map((link) => <li><a href={`#${link.id}`}>{link.label}</a></li>)}
     </ul>
     <ul>
-      {profileLinks.map((link) => <li><a href={link.url} rel="me">{link.label}</a></li>)}
+      {profileLinks.map((link) => <li><a href={link.url} target="_blank" rel="me noopener">{link.label}</a></li>)}
     </ul>
   </div>
 </footer>

@@ -1,0 +1,19 @@
+---
+// A picture that opens large. Pictures that only show up in the large view are passed with "hidden".
+import { Image } from 'astro:assets';
+import { viewerLink } from '../lib/viewer.js';
+import Icon from './Icon.astro';
+
+const { picture, group, name, position, count, hidden = false, widths = [320, 640], sizes, ...rest } = Astro.props;
+const link = await viewerLink(picture, { group, name });
+const label = count > 1 ? `View picture ${position} of ${count}: ${name}` : `View picture: ${name}`;
+---
+
+<a class="photo" {...link} {...rest} hidden={hidden} aria-label={label}>
+  {!hidden && (
+    <Fragment>
+      <Image src={picture} alt="" widths={widths} sizes={sizes} />
+      <span class="photo-badge"><Icon name="expand" /><slot /></span>
+    </Fragment>
+  )}
+</a>

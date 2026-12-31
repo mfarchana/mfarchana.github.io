@@ -2,7 +2,7 @@
 import { groupByCompany } from '../lib/resume.js';
 import Job from './Job.astro';
 
-const jobs = groupByCompany(Astro.props.jobs);
+const jobs = groupByCompany(Astro.props.jobs).map((job, index) => ({ ...job, id: `job-${index}` }));
 const featured = jobs.filter((job) => job.featured);
 const earlier = jobs.filter((job) => !job.featured);
 ---
@@ -10,16 +10,20 @@ const earlier = jobs.filter((job) => !job.featured);
 <section id="experience" class="section">
   <div class="wrap">
     <h2>My work <em>experience</em></h2>
-    <div class="jobs">
-      {featured.map((job, index) => <Job job={job} open={index === 0} />)}
+    <div class="timeline">
+      {/* The line fills up while scrolling, see animations.js. */}
+      <div class="timeline-line" aria-hidden="true"><span></span></div>
+      <div class="jobs">
+        {featured.map((job, index) => <Job job={job} id={job.id} open={index === 0} />)}
+      </div>
+      {earlier.length > 0 && (
+        <Fragment>
+          {featured.length > 0 && <h3 class="earlier">Earlier roles</h3>}
+          <div class="jobs">
+            {earlier.map((job) => <Job job={job} id={job.id} level={featured.length > 0 ? 'h4' : 'h3'} />)}
+          </div>
+        </Fragment>
+      )}
     </div>
-    {earlier.length > 0 && (
-      <Fragment>
-        {featured.length > 0 && <h3 class="earlier">Earlier roles</h3>}
-        <div class="jobs">
-          {earlier.map((job) => <Job job={job} level={featured.length > 0 ? 'h4' : 'h3'} />)}
-        </div>
-      </Fragment>
-    )}
   </div>
 </section>

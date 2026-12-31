@@ -3,7 +3,7 @@
 /*
  * Portfolio admin.
  * Edits data/resume.json (profile, experience, skills, …), keeps a draft in this
- * browser, publishes the file to GitHub, and generates an ATS-friendly CV.
+ * browser, publishes the file and new pictures to GitHub, and generates an ATS-friendly CV.
  * All data is rendered with DOM text nodes, never as HTML.
  */
 (() => {
@@ -28,7 +28,10 @@
   const DATE_PATTERN = '\\d{4}(-(0[1-9]|1[0-2]))?';
   const DATE_HINT = 'Use YYYY-MM, or the year alone.';
   const WEBSITE_ONLY = 'Used by the website only.';
-  const IMAGE_HINT = `${WEBSITE_ONLY} The path of a file in the repository's static folder, for example static/photo.jpg.`;
+  const IMAGE_TYPES = 'image/png,image/jpeg,image/webp,image/avif';
+  const IMAGE_FOLDER = 'static';
+  const IMAGE_PATH = /^\/*(static\/[^/\\]+\.(?:png|jpe?g|webp|avif))$/i;
+  const LARGEST_SIDE = 2000; // pixels; larger pictures are made smaller before they are published
 
   // ---------- data schema ----------
 
@@ -41,12 +44,22 @@
     { key: 'website', label: 'Website', inputType: 'url' },
     { key: 'linkedin', label: 'LinkedIn URL', inputType: 'url' },
     { key: 'github', label: 'GitHub URL', inputType: 'url' },
-    { key: 'photo', label: 'Photo path', hint: 'Used by the website and the CV. A new photo shows on the CV after you publish.' },
-    { key: 'heroPhoto', label: 'Opening photo path', hint: 'A cut-out of you with a transparent background (PNG). Leave it empty to show none.' },
-    { key: 'heroBackground', label: 'Opening background path', hint: 'The dark picture behind you at the top of the website.' },
-    { key: 'aboutPhoto', label: 'About photo path', hint: 'Leave it empty to use the normal photo.' },
+    { key: 'photo', label: 'Photo', type: 'image', hint: 'Used on the CV, and on the website if there is no About photo.' },
+    { key: 'heroPhoto', label: 'Opening photo', type: 'image', hint: 'A cut-out of you with a transparent background (PNG). Leave it empty to show none.' },
+    { key: 'heroBackground', label: 'Opening background', type: 'image', hint: 'The dark picture behind you at the top of the website.' },
+    { key: 'aboutPhoto', label: 'About photo', type: 'image', hint: 'Leave it empty to use the normal photo.' },
     { key: 'aboutPhotoAlt', label: 'What the About photo shows', hint: 'Read aloud to visitors who cannot see it.' },
   ];
+
+  const PICTURES = {
+    key: 'images',
+    label: 'Pictures',
+    type: 'images',
+    wide: true,
+    hint: `${WEBSITE_ONLY} The first one is shown on the page. Visitors click it to see all of them large.`,
+    // Data saved before there could be several pictures.
+    legacy: (item) => [item.image, ...toArray(item.moreImages)],
+  };
 
   const INCLUDE_IN_CV = { key: 'cv', label: 'Include in ATS CV', type: 'checkbox', fallback: true };
 
@@ -114,15 +127,14 @@
           hint: 'One per line. Start with an action verb and add a number where you have one.',
         },
         { key: 'tech', label: 'Technologies', type: 'tags', wide: true, hint: `${WEBSITE_ONLY} Separate with commas.` },
-        { key: 'logo', label: 'Logo path', wide: true, hint: `${IMAGE_HINT} It is shown on a white background.` },
-        { key: 'image', label: 'Image path', wide: true, hint: 'Shown when the role is opened, and on the card if it is shown under Projects.' },
-        { key: 'moreImages', label: 'More image paths', type: 'lines', wide: true, hint: `${WEBSITE_ONLY} Optional. One path per line, shown next to the first image.` },
-        { key: 'imageCaption', label: 'Text below the image', wide: true, hint: `${WEBSITE_ONLY} Optional.` },
+        { key: 'logo', label: 'Logo', type: 'image', wide: true, hint: `${WEBSITE_ONLY} It is shown on a white background.` },
+        { ...PICTURES, hint: `${WEBSITE_ONLY} Shown when the role is opened. Visitors click a picture to see it large.` },
+        { key: 'imageCaption', label: 'Text below the pictures', wide: true, hint: `${WEBSITE_ONLY} Optional.` },
       ],
       // The website groups roles the same way, in src/lib/resume.js.
       group: (item) => (item.asProject ? '' : item.company.trim()),
       promote(item) {
-        const next = { ...item, role: '', summary: '', bullets: [], tech: [], image: '', moreImages: [], imageCaption: '' };
+        const next = { ...item, role: '', summary: '', bullets: [], tech: [], images: [], imageCaption: '' };
         const month = today().slice(0, 7);
         next.start = item.current ? month : item.end;
         next.end = '';
@@ -159,7 +171,7 @@
         { key: 'date', label: 'Date', date: true },
         INCLUDE_IN_CV,
         { key: 'url', label: 'Credential URL', inputType: 'url', wide: true },
-        { key: 'image', label: 'Image path', wide: true, hint: IMAGE_HINT },
+        { key: 'image', label: 'Scan or photo of the certificate', type: 'image', wide: true, hint: `${WEBSITE_ONLY} Not needed with a credential URL.` },
       ],
       title: (item) => item.name,
       sub: (item) => [item.issuer, formatDate(item.date)].filter(Boolean).join(' · '),
@@ -173,7 +185,7 @@
         { key: 'date', label: 'Date', date: true },
         INCLUDE_IN_CV,
         { key: 'description', label: 'Description', type: 'textarea', wide: true },
-        { key: 'image', label: 'Image path', wide: true, hint: IMAGE_HINT },
+        PICTURES,
       ],
       title: (item) => item.title,
       sub: (item) => [item.organization, formatDate(item.date)].filter(Boolean).join(' · '),
@@ -316,16 +328,145 @@
 
   const today = () => new Date().toISOString().slice(0, 10);
 
+  // ---------- pictures ----------
+
+  /*
+   * A new picture waits in this browser until it is published and the live site has it.
+   * The data only holds its path, such as "static/office-1a2b3c4d.jpg". The end of the name comes
+   * from the picture itself, so a new picture never replaces another one.
+   */
+  const uploads = new Map(); // path -> { blob, url }
+
+  const cleanImagePath = (path) => IMAGE_PATH.exec(toText(path).trim())?.[1] ?? '';
+
+  function imageUrl(path) {
+    const clean = cleanImagePath(path);
+    return clean && (uploads.get(clean)?.url ?? `../${clean}`);
+  }
+
+  /** Every picture named anywhere in the data. */
+  function imagePathsIn(data) {
+    const paths = new Set();
+    JSON.stringify(data, (key, value) => {
+      const path = typeof value === 'string' && cleanImagePath(value);
+      if (path) paths.add(path);
+      return value;
+    });
+    return paths;
+  }
+
+  const settled = (request) =>
+    new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+
+  /** Runs one action on the pictures stored in this browser. localStorage would be too small for them. */
+  async function withImageStore(mode, action) {
+    const opening = indexedDB.open('portfolioAdmin', 1);
+    opening.onupgradeneeded = () => opening.result.createObjectStore('images');
+    const database = await settled(opening);
+    try {
+      return await settled(action(database.transaction('images', mode).objectStore('images')));
+    } finally {
+      database.close();
+    }
+  }
+
+  function keepUpload(path, blob) {
+    if (!uploads.has(path)) uploads.set(path, { blob, url: URL.createObjectURL(blob) });
+  }
+
+  async function dropUpload(path) {
+    const upload = uploads.get(path);
+    if (upload) URL.revokeObjectURL(upload.url);
+    uploads.delete(path);
+    await withImageStore('readwrite', (store) => store.delete(path)).catch(() => {});
+  }
+
+  /** Brings back the pictures of the draft, and forgets the ones that are live or no longer used. */
+  async function loadUploads() {
+    let paths;
+    try {
+      paths = await withImageStore('readonly', (store) => store.getAllKeys());
+    } catch {
+      return; // no storage in this browser
+    }
+    const used = imagePathsIn(state.data);
+    await Promise.all(
+      paths.map(async (path) => {
+        const isLive = await fetch(`../${path}`, { method: 'HEAD', cache: 'no-store' }).then((response) => response.ok, () => false);
+        if (isLive || !used.has(path)) {
+          await dropUpload(path);
+          return;
+        }
+        const stored = await withImageStore('readonly', (store) => store.get(path)).catch(() => null);
+        if (stored) keepUpload(path, new Blob([stored.bytes], { type: stored.type }));
+      }),
+    );
+  }
+
+  function hasTransparency(context, width, height) {
+    const { data } = context.getImageData(0, 0, width, height);
+    for (let offset = 3; offset < data.length; offset += 4) {
+      if (data[offset] < 255) return true;
+    }
+    return false;
+  }
+
+  /** Redraws a picture at a sensible size. That also removes hidden details such as where a photo was taken. */
+  async function shrinkImage(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const image = h('img', { src: url });
+      await image.decode();
+      const scale = Math.min(1, LARGEST_SIDE / Math.max(image.naturalWidth, image.naturalHeight));
+      const width = Math.max(1, Math.round(image.naturalWidth * scale));
+      const height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const canvas = h('canvas', { width, height });
+      const context = canvas.getContext('2d', { willReadFrequently: true });
+      context.imageSmoothingQuality = 'high';
+      context.drawImage(image, 0, 0, width, height);
+      // A browser that cannot write WebP answers with a PNG, which keeps the transparency too.
+      const type = hasTransparency(context, width, height) ? 'image/webp' : 'image/jpeg';
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, type, 0.9));
+      if (!blob) throw new Error('The browser could not save the picture.');
+      return blob;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  /** Prepares a chosen file and returns the path it will have on the website. */
+  async function addUpload(file) {
+    const blob = await shrinkImage(file);
+    const extension = { 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/png': 'png' }[blob.type];
+    const bytes = await blob.arrayBuffer();
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    const hash = [...digest.slice(0, 4)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+    const name = file.name
+      .replace(/\.[^.]+$/, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40);
+    const path = `${IMAGE_FOLDER}/${name || 'picture'}-${hash}.${extension}`;
+    keepUpload(path, blob);
+    // Safari cannot always store a Blob, but it can store what is inside.
+    const isStored = await withImageStore('readwrite', (store) => store.put({ bytes, type: blob.type }, path)).then(() => true, () => false);
+    return { path, isStored };
+  }
+
   // ---------- model ----------
 
   function normalizeFields(raw, fields) {
     const source = isObject(raw) ? raw : {};
     const result = {};
     for (const field of fields) {
-      const value = source[field.key];
+      const value = source[field.key] ?? field.legacy?.(source);
       if (field.type === 'checkbox') {
         result[field.key] = typeof value === 'boolean' ? value : Boolean(field.fallback);
-      } else if (field.type === 'lines' || field.type === 'tags') {
+      } else if (field.type === 'lines' || field.type === 'tags' || field.type === 'images') {
         result[field.key] = toTextList(value);
       } else {
         result[field.key] = toText(value);
@@ -402,6 +543,8 @@
     const id = `field-${++fieldCounter}`;
     const type = field.type || 'text';
 
+    if (type === 'image' || type === 'images') return renderImageField(target, field, onEdit, id);
+
     if (type === 'checkbox') {
       const checkbox = h('input', { id, type: 'checkbox', checked: Boolean(target[field.key]) });
       checkbox.addEventListener('change', () => {
@@ -434,6 +577,104 @@
       hintText && h('p', { class: 'hint', id: hintId }, hintText),
     );
     return { input, element };
+  }
+
+  /** Shows the pictures of target[field.key] and lets the owner add, order and remove them. */
+  function renderImageField(target, field, onEdit, id) {
+    const isList = field.type === 'images';
+    const read = () => (isList ? target[field.key] : [target[field.key]].filter(Boolean));
+    const list = h('div', { class: 'pictures' });
+    const notice = h('p', { class: 'hint', role: 'status' });
+    const picker = h('input', { id, type: 'file', accept: IMAGE_TYPES, multiple: isList, hidden: true });
+    const addButton = h('button', { type: 'button', class: 'btn btn-small', onclick: () => picker.click() });
+
+    function write(paths) {
+      target[field.key] = isList ? paths : (paths[0] ?? '');
+      onEdit();
+      draw();
+    }
+
+    function move(index, offset) {
+      const paths = [...read()];
+      [paths[index], paths[index + offset]] = [paths[index + offset], paths[index]];
+      write(paths);
+      list.children[index + offset].querySelector('a').focus();
+    }
+
+    function drawPicture(path, index, paths) {
+      const url = imageUrl(path);
+      const number = isList && paths.length > 1 ? ` ${index + 1}` : '';
+      const image = h('img', { src: url, alt: '', loading: 'lazy' });
+      const link = h('a', { href: url, target: '_blank', rel: 'noopener', 'aria-label': `Open picture${number}: ${path}` }, image);
+      image.addEventListener('error', () => link.replaceChildren(h('span', { class: 'hint' }, 'No preview. This picture is not on the live site yet.')));
+      const moveButton = (offset, sign, label) =>
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'btn btn-small',
+            disabled: !paths[index + offset],
+            'aria-label': `${label}${number}`,
+            onclick: () => move(index, offset),
+          },
+          sign,
+        );
+      return h(
+        'div',
+        { class: 'picture' },
+        link,
+        h(
+          'div',
+          { class: 'actions' },
+          number && [moveButton(-1, '←', 'Move earlier: picture'), moveButton(1, '→', 'Move later: picture')],
+          confirmButton('Remove', 'Sure?', () => {
+            write(read().filter((_, position) => position !== index));
+            addButton.focus();
+          }),
+        ),
+      );
+    }
+
+    function draw() {
+      const paths = read();
+      list.replaceChildren(...paths.map(drawPicture));
+      if (isList) addButton.textContent = paths.length > 0 ? 'Add more pictures' : 'Add pictures';
+      else addButton.textContent = paths.length > 0 ? 'Replace picture' : 'Add picture';
+    }
+
+    picker.addEventListener('change', async () => {
+      const files = [...picker.files];
+      picker.value = '';
+      if (files.length === 0) return;
+      addButton.disabled = true;
+      notice.textContent = 'Preparing…';
+      const added = [];
+      const problems = [];
+      for (const file of files) {
+        try {
+          const { path, isStored } = await addUpload(file);
+          added.push(path);
+          if (!isStored) problems.push(`“${file.name}” could not be saved in this browser. Publish before you close this page.`);
+        } catch {
+          problems.push(`“${file.name}” could not be opened. Choose a PNG, JPG or WebP picture.`);
+        }
+      }
+      addButton.disabled = false;
+      if (added.length > 0) write(isList ? [...new Set([...read(), ...added])] : added);
+      notice.textContent = [added.length > 0 && 'Added. It goes live when you publish.', ...problems].filter(Boolean).join(' ');
+    });
+
+    draw();
+    const element = h(
+      'div',
+      { class: field.wide ? 'field field-wide' : 'field', role: 'group', 'aria-labelledby': `${id}-label` },
+      h('span', { class: 'field-name', id: `${id}-label` }, field.label),
+      list,
+      h('div', { class: 'actions' }, addButton, picker),
+      field.hint && h('p', { class: 'hint' }, field.hint),
+      notice,
+    );
+    return { input: picker, element };
   }
 
   function renderFields(target, fields, onEdit) {
@@ -759,7 +1000,7 @@
     return {
       name: profile.name,
       headline: profile.headline,
-      photo: profile.photo.trim().replace(/^\/+/, ''),
+      photo: imageUrl(profile.photo),
       contact: [
         { icon: 'phone', text: priv.phone.trim() },
         { icon: 'email', text: profile.email, url: `mailto:${profile.email}` },
@@ -780,7 +1021,7 @@
   const cvIcon = (name) =>
     svg('svg', { class: 'cv-icon', viewBox: '0 0 16 16', 'aria-hidden': 'true' }, svg('path', { d: ICONS[name], 'fill-rule': 'evenodd' }));
   const dottedLine = () => svg('svg', { class: 'cv-dots', 'aria-hidden': 'true' }, svg('line', { x1: '0.66pt', y1: '50%', x2: '100%', y2: '50%' }));
-  const maybeLink = (text, url) => (url ? h('a', { href: url }, text) : text);
+  const maybeLink = (text, url) => (url ? h('a', { href: url, target: '_blank', rel: 'noopener' }, text) : text);
 
   const bulletList = (bullets) => h('ul', null, bullets.map((bullet) => h('li', null, bullet)));
 
@@ -790,7 +1031,7 @@
       { class: 'cv-entry' },
       h('div', { class: 'cv-row' }, h('h3', null, entry.title), entry.date && h('span', { class: 'cv-date' }, entry.date)),
       entry.org &&
-        h('p', { class: 'cv-org' }, isWebUrl(entry.url) ? h('a', { href: entry.url }, entry.org, ' ', cvIcon('link')) : entry.org),
+        h('p', { class: 'cv-org' }, isWebUrl(entry.url) ? maybeLink([entry.org, ' ', cvIcon('link')], entry.url) : entry.org),
       entry.paragraphs.map((paragraph) => h('p', null, paragraph)),
       entry.bullets.length > 0 && bulletList(entry.bullets),
     );
@@ -803,7 +1044,7 @@
       h(
         'header',
         { class: 'cv-head' },
-        cv.photo && h('img', { class: 'cv-photo', src: `../${cv.photo}`, alt: '', onerror: (event) => event.target.remove() }),
+        cv.photo && h('img', { class: 'cv-photo', src: cv.photo, alt: '', onerror: (event) => event.target.remove() }),
         h(
           'div',
           { class: 'cv-title' },
@@ -926,8 +1167,8 @@
 
   const readToken = () => storage.read(sessionStorage, STORE.token) || storage.read(localStorage, STORE.token) || '';
 
-  function toBase64(text) {
-    const bytes = new TextEncoder().encode(text);
+  async function toBase64(content) {
+    const bytes = new Uint8Array(await new Blob([content]).arrayBuffer());
     let binary = '';
     for (let offset = 0; offset < bytes.length; offset += 0x8000) {
       binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
@@ -939,41 +1180,72 @@
     if (status === 401) return 'GitHub rejected the token. Check that you pasted all of it and that it has not expired.';
     if (status === 403) return 'This token cannot write to the repository. It needs the “Contents: Read and write” permission.';
     if (status === 404) return 'GitHub could not find that repository or branch, or the token has no access to it.';
-    if (status === 409 || status === 422) return 'The file changed on GitHub while you were editing. Publish again to retry.';
+    if (status === 409 || status === 422) return 'The website changed on GitHub at the same moment. Publish again to retry.';
     return `GitHub answered with an unexpected error (${status}). Try again in a moment.`;
   }
 
-  async function publishToGithub(message) {
+  /** Puts the data file and all new pictures on GitHub in one commit, so the site is rebuilt once. */
+  async function publishToGithub(message, onProgress) {
     const { owner, repo, branch, path } = state.github;
     const token = readToken();
     if (!owner || !repo || !branch || !path) throw new Error('Fill in the repository owner, name, branch and file path first.');
     if (!token) throw new Error('Paste your GitHub token first.');
     if (!state.data.profile.name.trim()) throw new Error('Add your full name in Profile before publishing.');
 
-    const encodedPath = path.split('/').filter(Boolean).map(encodeURIComponent).join('/');
-    const endpoint = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
-    const headers = {
-      Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${token}`,
-      'X-GitHub-Api-Version': '2022-11-28',
+    const encodePath = (value) => value.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+    const github = async (method, address, body) => {
+      const response = await fetch(
+        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/${address}`,
+        {
+          method,
+          cache: 'no-store',
+          headers: {
+            Accept: 'application/vnd.github+json',
+            Authorization: `Bearer ${token}`,
+            'X-GitHub-Api-Version': '2022-11-28',
+          },
+          body: body && JSON.stringify(body),
+        },
+      );
+      if (!response.ok) throw new Error(githubErrorMessage(response.status));
+      return response.json();
     };
 
-    // GitHub needs the current file's sha to replace it.
-    const existing = await fetch(`${endpoint}?ref=${encodeURIComponent(branch)}`, { headers, cache: 'no-store' });
-    let sha;
-    if (existing.ok) {
-      sha = (await existing.json()).sha;
-    } else if (existing.status !== 404) {
-      throw new Error(githubErrorMessage(existing.status));
+    const branchAddress = `heads/${encodePath(branch)}`;
+    const parent = (await github('GET', `ref/${branchAddress}`)).object.sha;
+    const baseTree = (await github('GET', `commits/${parent}`)).tree.sha;
+
+    const used = imagePathsIn(state.data);
+    const newImages = [...uploads].filter(([imagePath]) => used.has(imagePath));
+    const live = imagePathsIn(state.live ? JSON.parse(state.live) : null);
+    const unknown = [...used].filter((imagePath) => !uploads.has(imagePath) && !live.has(imagePath));
+    if (unknown.length > 0) {
+      const { tree } = await github('GET', `trees/${baseTree}?recursive=1`);
+      const missing = unknown.filter((imagePath) => !tree.some((file) => file.path === imagePath));
+      if (missing.length > 0) {
+        throw new Error(`These pictures are not in this browser or on GitHub. Remove them or add them again: ${missing.join(', ')}`);
+      }
     }
 
+    const files = [];
+    for (const [index, [imagePath, { blob }]] of newImages.entries()) {
+      onProgress(`Sending picture ${index + 1} of ${newImages.length}…`);
+      const { sha } = await github('POST', 'blobs', { content: await toBase64(blob), encoding: 'base64' });
+      files.push({ path: imagePath, mode: '100644', type: 'blob', sha });
+    }
+
+    onProgress('Publishing…');
     state.data.meta.updatedAt = today();
     const content = serialize(state.data);
-    const body = { message: message.trim() || 'Update resume data', content: toBase64(content), branch };
-    if (sha) body.sha = sha;
-
-    const response = await fetch(endpoint, { method: 'PUT', headers, body: JSON.stringify(body) });
-    if (!response.ok) throw new Error(githubErrorMessage(response.status));
+    files.push({ path: path.split('/').filter(Boolean).join('/'), mode: '100644', type: 'blob', content });
+    const tree = await github('POST', 'trees', { base_tree: baseTree, tree: files });
+    const commit = await github('POST', 'commits', {
+      message: message.trim() || 'Update resume data',
+      tree: tree.sha,
+      parents: [parent],
+    });
+    // Without "force", GitHub refuses this if someone else changed the branch in the meantime.
+    await github('PATCH', `refs/${branchAddress}`, { sha: commit.sha });
 
     storage.write(localStorage, STORE.published, content);
     saveDraft();
@@ -1025,7 +1297,7 @@
       h(
         'p',
         { class: 'hint' },
-        'Publishing commits the data file to your GitHub repository. GitHub then rebuilds the homepage and the CV download, usually within a few minutes.',
+        'Publishing sends your text and new pictures to your GitHub repository. GitHub then rebuilds the homepage and the CV download, usually within a few minutes.',
       ),
       githubGrid,
       h(
@@ -1054,7 +1326,7 @@
       publishButton.disabled = true;
       showResult('Publishing…');
       try {
-        await publishToGithub(messageInput.value);
+        await publishToGithub(messageInput.value, showResult);
         showResult('Published. The live site updates in a few minutes.');
       } catch (error) {
         const offline = error instanceof TypeError;
@@ -1094,7 +1366,7 @@
       h(
         'p',
         { class: 'hint' },
-        'Your edits are saved in this browser as you type. Export a copy before clearing browser data or switching devices.',
+        'Your edits are saved in this browser as you type. Export a copy before clearing browser data or switching devices. The copy holds your text; new pictures are only in this browser until you publish.',
       ),
       h(
         'div',
@@ -1114,6 +1386,7 @@
           confirmButton('Discard my changes', 'Click again to discard', () => {
             state.data = normalize(JSON.parse(state.live));
             storage.remove(localStorage, STORE.published);
+            for (const path of [...uploads.keys()]) dropUpload(path);
             changed(true);
           }),
       ),
@@ -1221,6 +1494,10 @@
     window.addEventListener('hashchange', showSectionFromHash);
     showSectionFromHash();
     saveDraft(); // drops a stored draft that already matches the live data, and sets the status
+
+    // Last, because the page must not wait for it: the build prints the CV as soon as the page is there.
+    await loadUploads();
+    if (uploads.size > 0) renderSection();
   }
 
   init();

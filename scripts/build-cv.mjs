@@ -19,6 +19,8 @@ const TYPES = {
   '.json': 'application/json',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.woff2': 'font/woff2',
 };
 
@@ -32,20 +34,20 @@ const BROWSERS = [
 ];
 
 function startServer() {
-  const served = new Set();
+  const requested = new Set();
   const server = createServer(async (request, response) => {
     const { pathname } = new URL(request.url, 'http://localhost');
+    requested.add(pathname);
     const file = resolve(join(DIST, decodeURIComponent(pathname), pathname.endsWith('/') ? 'index.html' : ''));
     try {
       if (!file.startsWith(DIST + sep)) throw new Error('outside dist');
       const body = await readFile(file);
       response.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(body);
-      served.add(pathname);
     } catch {
       response.writeHead(404).end();
     }
   });
-  return new Promise((done) => server.listen(0, '127.0.0.1', () => done({ server, served })));
+  return new Promise((done) => server.listen(0, '127.0.0.1', () => done({ server, requested })));
 }
 
 function printToPdf(browser, url, output, profileDir) {
@@ -74,11 +76,14 @@ const relativePath = cvPath(profile.name);
 const output = join(DIST, relativePath);
 await mkdir(dirname(output), { recursive: true });
 
-const { server, served } = await startServer();
+const { server, requested } = await startServer();
 const profileDir = await mkdtemp(join(tmpdir(), 'build-cv-'));
 try {
   await printToPdf(browser, `http://127.0.0.1:${server.address().port}/admin/#cv`, output, profileDir);
-  if (!served.has('/data/resume.json')) throw new Error('The CV page did not load the resume data.');
+  // The page only asks for the photo once the CV is on it. Without this check an empty CV could go live.
+  const photo = profile.photo?.trim().replace(/^\/*/, '/');
+  const isDrawn = requested.has(photo && photo !== '/' ? encodeURI(photo) : '/data/resume.json');
+  if (!isDrawn) throw new Error('The CV was printed before its content was there.');
   const pdf = await readFile(output);
   if (pdf.subarray(0, 5).toString() !== '%PDF-') throw new Error('The browser did not write a valid PDF.');
   console.log(`CV written to dist/${relativePath} (${Math.round(pdf.length / 1024)} KB)`);

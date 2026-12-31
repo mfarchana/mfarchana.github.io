@@ -12,7 +12,7 @@ const toProject = (job) => ({
   date: job.start,
   end: job.end,
   description: [job.summary, ...list(job.bullets)].filter(Boolean).join(' '),
-  image: job.image,
+  images: list(job.images),
   tech: list(job.tech),
 });
 
@@ -28,7 +28,7 @@ export const resume = {
   experience: list(data.experience).filter((job) => !job.asProject),
   education: list(data.education),
   certifications: list(data.certifications),
-  achievements: [...list(data.achievements), ...list(data.experience).filter((job) => job.asProject).map(toProject)].sort(newestFirst),
+  achievements: [...list(data.achievements).map((item) => ({ ...item, images: list(item.images) })), ...list(data.experience).filter((job) => job.asProject).map(toProject)].sort(newestFirst),
   languages: list(data.languages),
 };
 
@@ -64,7 +64,7 @@ export function groupByCompany(jobs) {
     start: roles.at(-1).start,
     featured: roles.some((role) => role.featured),
     tech: [...new Set(roles.flatMap((role) => list(role.tech)))],
-    pictures: [...new Set(roles.flatMap((role) => [role.image, ...list(role.moreImages)]).filter(Boolean))],
+    pictures: [...new Set(roles.flatMap((role) => list(role.images)))],
     imageCaption: roles.find((role) => role.imageCaption)?.imageCaption,
   }));
 }

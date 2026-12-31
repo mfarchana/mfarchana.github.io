@@ -39,7 +39,7 @@ const stats = [
       <div class="hero-row">
         <div class="actions">
           <a class="button button-glass" href={cvUrl} download>Download CV <span class="chip"><Icon name="arrow" /></span></a>
-          {profile.email && <a class="button button-outline" href={`mailto:${profile.email}`}>Email me</a>}
+          {profile.email && <a class="button button-outline" href={`mailto:${profile.email}`} target="_blank" rel="noopener">Email me</a>}
         </div>
         <p class="headline">
           {profile.headline.split(/\s*\|\s*/).map((part) => <Fragment><span>{part}</span>{' '}</Fragment>)}

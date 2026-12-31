@@ -1,8 +1,8 @@
 ---
-import { Image } from 'astro:assets';
 import { findImage } from '../lib/images.js';
 import { formatRange } from '../lib/resume.js';
 import Icon from './Icon.astro';
+import Photo from './Photo.astro';
 
 const { projects } = Astro.props;
 ---
@@ -18,15 +18,31 @@ const { projects } = Astro.props;
   </div>
   {projects.length > 0 && (
     <ul class="rail" tabindex="0" aria-label="Projects and awards">
-      {projects.map((project) => {
-        const image = findImage(project.image);
+      {projects.map((project, index) => {
+        const pictures = project.images.map(findImage).filter(Boolean);
         return (
           <li class="project">
             {project.date && <p class="date-pill">{formatRange(project.date, project.end)}</p>}
             <h3>{project.title}</h3>
             {project.organization && <p class="muted">{project.organization}</p>}
             {project.description && <p>{project.description}</p>}
-            {image && <Image src={image} alt="" widths={[320, 640]} sizes="320px" />}
+            {pictures.length > 0 && (
+              <div class="project-pictures">
+                {pictures.map((picture, position) => (
+                  <Photo
+                    picture={picture}
+                    group={`project-${index}`}
+                    name={project.title}
+                    position={position + 1}
+                    count={pictures.length}
+                    sizes="320px"
+                    hidden={position > 0}
+                  >
+                    {pictures.length > 1 && `${pictures.length} pictures`}
+                  </Photo>
+                ))}
+              </div>
+            )}
           </li>
         );
       })}

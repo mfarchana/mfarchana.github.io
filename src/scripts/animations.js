@@ -86,6 +86,27 @@ function setTitles() {
   }
 }
 
+/** The line of the timeline fills up with the page, and lights the dot of every job it passes. */
+function fillTimeline() {
+  const start = 'top 62%';
+  gsap.from('.timeline-line span', {
+    scaleY: 0,
+    ease: 'none',
+    scrollTrigger: { trigger: '.timeline-line', start, end: 'bottom 62%', scrub: 0.3 },
+  });
+  const jobs = gsap.utils.toArray('.job');
+  for (const job of jobs) {
+    job.classList.add('is-ahead');
+    ScrollTrigger.create({
+      trigger: job.querySelector('summary'),
+      start,
+      onEnter: () => job.classList.remove('is-ahead'),
+      onLeaveBack: () => job.classList.add('is-ahead'),
+    });
+  }
+  return () => jobs.forEach((job) => job.classList.remove('is-ahead'));
+}
+
 /** Marks the section being read in the menu. */
 function markSection() {
   for (const link of document.querySelectorAll('.menu a[href^="#"]')) {
@@ -117,10 +138,12 @@ export function startAnimations() {
     revealGroups();
     setTitles();
     markSection();
+    const showWholeTimeline = fillTimeline();
     const stopMeasuring = measureAfterToggle();
     return () => {
       stopSmoothScroll();
       stopMeasuring();
+      showWholeTimeline();
     };
   });
   media.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (min-width: 1000px)', followPointer);

@@ -823,28 +823,93 @@ a {
   }
 }
 
-/* ---------- experience ---------- */
+/* ---------- experience ----------
+   A timeline: the period on the left, a line with a dot for every job, and the job itself on a card. */
+.timeline {
+  --dates: 190px; /* room for the period */
+  --indent: 44px; /* from the line to the cards */
+  position: relative;
+  margin-top: clamp(28px, 4vw, 52px);
+  padding-left: calc(var(--dates) + var(--indent));
+}
+
+.timeline-line {
+  position: absolute;
+  top: 36px;
+  bottom: 0;
+  left: var(--dates);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--line);
+  -webkit-mask: linear-gradient(to top, transparent, #000 90px);
+  mask: linear-gradient(to top, transparent, #000 90px);
+}
+
+.timeline-line span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(var(--navy), var(--mauve));
+  transform-origin: top;
+}
+
 .jobs {
-  margin-top: clamp(28px, 4vw, 48px);
-  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 18px;
 }
 
 .job {
-  border-top: 1px solid var(--line);
+  min-width: 0;
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: 0 6px 26px rgb(34 34 59 / 0.07);
 }
 
 .job summary {
+  position: relative;
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 4px 28px;
-  padding-block: 22px;
+  padding: 22px 22px 22px 26px;
+  border-radius: inherit;
   list-style: none;
   cursor: pointer;
 }
 
 .job summary::-webkit-details-marker {
   display: none;
+}
+
+/* The dot on the line, level with the job title. */
+.job summary::before {
+  position: absolute;
+  top: 28px;
+  left: calc(var(--indent) * -1 - 8px);
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--navy);
+  border-radius: 50%;
+  background: var(--navy);
+  box-shadow: 0 0 0 5px var(--bg);
+  content: '';
+}
+
+/* While scrolling, a dot stays open until the line gets there. */
+.job.is-ahead summary::before {
+  border-color: var(--rose);
+  background: var(--bg);
+}
+
+.job.is-current summary::before {
+  box-shadow:
+    0 0 0 5px var(--bg),
+    0 0 0 7px var(--rose);
+}
+
+.job summary .period {
+  position: absolute;
+  top: 25px;
+  left: calc((var(--dates) + var(--indent)) * -1);
 }
 
 .job-title > :first-child {
@@ -870,7 +935,6 @@ a {
 }
 
 .job summary .chip {
-  grid-column: 4;
   width: 44px;
   height: 44px;
   border: 1px solid var(--rose);
@@ -891,10 +955,10 @@ a {
 .job-panel {
   display: grid;
   align-items: start;
-  gap: 28px 48px;
-  margin-bottom: 28px;
-  padding: clamp(22px, 3vw, 36px);
-  border-radius: var(--radius);
+  gap: 28px 40px;
+  margin: 0 10px 10px;
+  padding: clamp(20px, 2.6vw, 32px);
+  border-radius: 16px;
   background: linear-gradient(120deg, var(--navy), var(--slate) 130%);
 }
 
@@ -986,11 +1050,48 @@ figcaption {
   font-size: 0.875rem;
 }
 
-.job-picture {
+/* A picture that opens large. The badge says so, and how many there are. */
+.photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 14px;
+}
+
+.photo img {
   width: 100%;
-  max-height: 300px;
-  border-radius: 16px;
   object-fit: cover;
+}
+
+.photo-badge {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 34px;
+  height: 34px;
+  padding-inline: 8px;
+  border-radius: 999px;
+  background: rgb(34 34 59 / 0.82);
+  color: var(--shell);
+  font-size: 0.8125rem;
+  line-height: 1;
+}
+
+.photo-badge .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.photo:hover .photo-badge {
+  background: var(--shell);
+  color: var(--navy);
+}
+
+.job-pictures img {
+  max-height: 300px;
 }
 
 /* Several pictures are shown whole, next to each other and equally high. */
@@ -999,9 +1100,12 @@ figcaption {
   gap: 14px;
 }
 
-.is-gallery .job-picture {
+.is-gallery .photo {
   flex: var(--ratio) 1 0;
   min-width: 0;
+}
+
+.is-gallery img {
   max-height: none;
   aspect-ratio: var(--ratio);
 }
@@ -1023,16 +1127,12 @@ figcaption {
 }
 
 .earlier {
-  margin-top: 56px;
-}
-
-.earlier + .jobs {
-  margin-top: 20px;
+  margin: 44px 0 18px;
 }
 
 @media (min-width: 860px) {
   .job-panel:has(.job-side) {
-    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-columns: minmax(0, 1fr) min(40%, 340px);
   }
 
   .job-panel:has(.is-gallery) {
@@ -1046,19 +1146,33 @@ figcaption {
   }
 }
 
+/* Less room: the period moves onto the card. */
+@media (max-width: 999px) {
+  .timeline {
+    --dates: 9px;
+    --indent: 24px;
+  }
+
+  .job summary .period {
+    position: static;
+    grid-column: 1 / -1;
+    font-size: 0.9375rem;
+  }
+}
+
 @media (max-width: 699px) {
   .is-gallery {
     flex-direction: column;
   }
 
-  .is-gallery .job-picture {
+  .is-gallery .photo {
     flex: none;
   }
 
   .job summary {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 2px 16px;
-    padding-block: 18px;
+    padding: 18px;
   }
 
   .job summary .logo {
@@ -1136,12 +1250,13 @@ figcaption {
   margin-top: 8px;
 }
 
-.project img {
+.project-pictures {
   width: 100%;
-  aspect-ratio: 5 / 4;
   margin-top: auto;
-  border-radius: 14px;
-  object-fit: cover;
+}
+
+.project img {
+  aspect-ratio: 5 / 4;
   object-position: 50% 20%;
 }
 
@@ -1158,7 +1273,7 @@ figcaption {
   font-size: 0.8125rem;
 }
 
-.project:has(img) :nth-last-child(2):not(h3) {
+.project:has(img) > :nth-last-child(2):not(h3) {
   margin-bottom: 12px;
 }
 
@@ -1352,9 +1467,9 @@ figcaption {
   }
 }
 
-/* A certificate opens as a title card that turns over to show the scan. */
+/* A certificate opens as a title card that turns over to show the scan. Small scans are enlarged a little. */
 .scan {
-  --scan-fit: min(92vw, 78svh * var(--scan-width, 4) / var(--scan-height, 3), var(--scan-width, 4) * 1px);
+  --scan-fit: min(92vw, 78svh * var(--scan-width, 4) / var(--scan-height, 3), var(--scan-width, 4) * 1.5px);
   max-width: none;
   max-height: none;
   padding: 0;
@@ -1410,6 +1525,24 @@ figcaption {
 .scan-card img {
   background: #ffffff;
   transform: rotateY(180deg);
+}
+
+/* Any other picture appears without the card. */
+.is-photo .scan-front {
+  display: none;
+}
+
+.is-photo .scan-card,
+.is-photo .scan-card img {
+  transform: none;
+}
+
+.is-photo .scan-card img {
+  opacity: 0;
+}
+
+.is-photo .is-turned img {
+  opacity: 1;
 }
 
 .scan-bar {
@@ -1517,6 +1650,7 @@ figcaption {
 @media (max-width: 860px) {
   .scan-bar p {
     flex-basis: 100%;
+    text-align: center;
   }
 }
 
@@ -1564,6 +1698,7 @@ figcaption {
   .button,
   .chip,
   .round,
+  .photo-badge,
   .tags button,
   .email-pill,
   .menu li a {
@@ -1622,6 +1757,24 @@ figcaption {
 
   .scan-card.is-turned {
     transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .is-photo .is-turned img {
+    transition: opacity 0.35s;
+  }
+
+  .photo img {
+    transition: scale 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .photo:hover img {
+    scale: 1.04;
+  }
+
+  .job summary::before {
+    transition:
+      background-color 0.3s,
+      border-color 0.3s;
   }
 
   .evidence li {
